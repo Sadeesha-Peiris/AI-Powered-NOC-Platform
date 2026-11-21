@@ -1,0 +1,58 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# JavaScript
+node_modules/
+dist/
+build/
+coverage/
+.next/
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials.json
+secrets.json
+
+# Monitoring runtime / backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+*.log.*
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.qcow2
+*.vdi
+*.vmdk
+*.ova
+*.ovf
+*.dump
+*database-dump.sql
+
+# Generated / temp
+.tmp/
+.cache/
+output/
