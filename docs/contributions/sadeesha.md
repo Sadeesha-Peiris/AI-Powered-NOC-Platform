@@ -1,0 +1,74 @@
+\# Sadeesha - Contribution Record
+
+
+
+\## Assigned Module
+
+Nagios, Device Management and Alert Ingestion
+
+
+
+\## Completed Work
+
+
+
+| Task ID | Task | Status |
+
+|---|---|---|
+
+| SP-01 | Ubuntu and Nagios Core setup | Completed |
+
+| SP-02 | Cisco router ICMP and SNMP monitoring | Completed |
+
+| SP-03 | Nagios Event Handler and SQLite storage | Completed |
+
+| SP-04 | Alert Normalizer | Completed |
+
+
+
+\## Testing
+
+
+
+\- Event Handler: 13 tests passed.
+
+\- Alert Normalizer: 15 tests passed.
+
+\- Problem and recovery event verification completed.
+
+\- 16 normalized events verified.
+
+
+
+\## Remaining Work
+
+
+
+\- SSH monitoring
+
+\- Device and Service tables
+
+\- Device management APIs
+
+\- Alert ingestion and incident grouping
+
+\- Real-time monitoring events
+
+\- Device inventory frontend
+
+\- Live device and service status
+
+\- Nagios-to-Prometheus integration
+
+\- AI monitoring data integration
+
+\- Final testing
+
+
+
+\## Implementation History
+
+
+
+Record the date, task ID, actual contributor, modified files, test results and Git commit for each completed task.
+
