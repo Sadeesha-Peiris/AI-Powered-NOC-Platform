@@ -1,0 +1,8 @@
+# Servers running node_exporter (port 9100). Prometheus reloads this file automatically.
+# To add a real Ubuntu server, install node_exporter on it and add:
+#   - targets: ["192.168.1.20:9100"]
+#     labels: { device: MY-SERVER, site: "Lab", kind: server, ip: 192.168.1.20 }
+
+# The Docker host (Colima VM on the demo laptop), standing in for a monitored server.
+- targets: ["host.docker.internal:9100"]
+  labels: { device: NOC-SERVER-01, site: "Colombo DC · Rack A2", kind: server, ip: 10.20.10.10 }

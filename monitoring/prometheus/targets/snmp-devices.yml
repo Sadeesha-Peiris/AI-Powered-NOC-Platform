@@ -1,0 +1,19 @@
+# Devices polled over SNMP v2c. Prometheus reloads this file automatically.
+#
+# To add a real device, copy a block and change it:
+#   - targets: ["192.168.1.1"]          # device IP (SNMP port 161 is the default)
+#     labels: { device: MY-SWITCH, site: "Lab", kind: switch, ip: 192.168.1.1 }
+# The device must allow SNMP v2c reads with community "public" from this machine.
+# Also add the same device to ping.yml so it appears in the status panels.
+
+# Simulated devices (containers in docker-compose.yml, SNMP on UDP 1161)
+- targets: ["core-router-01:1161"]
+  labels: { device: CORE-ROUTER-01, site: "Colombo DC · Rack A1", kind: router, ip: 10.20.0.1 }
+- targets: ["dist-switch-01:1161"]
+  labels: { device: DIST-SWITCH-01, site: "Colombo DC · Rack A3", kind: switch, ip: 10.20.1.1 }
+- targets: ["access-switch-02:1161"]
+  labels: { device: ACCESS-SWITCH-02, site: "Colombo HQ · Floor 2", kind: switch, ip: 10.20.2.1 }
+
+# Deliberately unreachable demo device (matches alert ALT-0042 in the NOC app)
+- targets: ["10.20.3.1"]
+  labels: { device: EDGE-SWITCH-03, site: "Colombo DC · Rack B4", kind: switch, ip: 10.20.3.1 }

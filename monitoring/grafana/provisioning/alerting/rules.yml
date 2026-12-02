@@ -1,0 +1,75 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: network-devices
+    folder: Innovera NOC
+    interval: 30s
+    rules:
+      - uid: device-unreachable
+        title: Device unreachable
+        condition: C
+        for: 2m
+        noDataState: NoData
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.device }} is not answering ping"
+          description: "{{ $labels.device }} ({{ $labels.ip }}, {{ $labels.site }}) has failed every ping for at least 2 minutes."
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'probe_success{job="ping"}', instant: true }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: lt, params: [1] } }]
+
+      - uid: high-latency
+        title: High ping latency
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: major }
+        annotations:
+          summary: "{{ $labels.device }} latency above 150 ms"
+          description: "Average ping round-trip time to {{ $labels.device }} has been above 150 ms for 5 minutes."
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'avg_over_time(probe_icmp_duration_seconds{job="ping",phase="rtt"}[5m])', instant: true }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0.15] } }]
+
+      - uid: interface-errors
+        title: Interface errors
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: minor }
+        annotations:
+          summary: "{{ $labels.device }} is seeing interface errors"
+          description: "{{ $labels.device }} has more than 1 interface error per second for 5 minutes. Check cabling and duplex settings."
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'sum by (device, site, ip) (rate(ifInErrors[5m]) + rate(ifOutErrors[5m]))', instant: true }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [1] } }]
