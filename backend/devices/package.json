@@ -4,14 +4,18 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
-    "start": "node app.js"
+    "test": "node --test postgres.test.js",
+    "start": "node app.postgres.js",
+    "start:collector": "node collector-app.postgres.js",
+    "test:sqlite": "node --test routes.test.js ingest.test.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "express": "^5.3.0"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   }
 }
