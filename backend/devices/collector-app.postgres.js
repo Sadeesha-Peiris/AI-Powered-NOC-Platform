@@ -6,6 +6,10 @@ const crypto = require('node:crypto');
 const { pool } = require('./postgres');
 
 const {
+    createCollectorSettingsRouter
+} = require('./collector-settings-routes');
+
+const {
     createAlertRouter
 } = require('./alert-routes.postgres');
 
@@ -22,7 +26,7 @@ const app = express();
 
 app.disable('x-powered-by');
 
-app.use('/api/alerts', (req, res, next) => {
+app.use(['/api/alerts', '/api/collector'], (req, res, next) => {
 
     const supplied = Buffer.from(
         req.get('X-Collector-Key') || ''
@@ -45,6 +49,12 @@ app.use('/api/alerts', (req, res, next) => {
 
     next();
 });
+
+app.use(
+    '/api/collector',
+    createCollectorSettingsRouter(pool)
+);
+
 
 app.use(express.json({ limit: '32kb' }));
 
