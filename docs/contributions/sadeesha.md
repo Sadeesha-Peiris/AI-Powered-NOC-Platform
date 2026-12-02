@@ -164,3 +164,43 @@ Date: 2026-12-02
 
 Actual contributor: Sadeesha.
 
+## SP-06/SP-08 – PostgreSQL Migration
+
+
+
+Date: 2026-12-02
+
+
+
+Actual implementer: Sadeesha
+
+
+
+\- Installed PostgreSQL 17.12.
+
+\- Configured a dedicated application database and user.
+
+\- Implemented PostgreSQL connection pooling.
+
+\- Converted Device, Service, Alert and Incident schemas.
+
+\- Converted REST APIs to asynchronous PostgreSQL queries.
+
+\- Converted alert ingestion and incident grouping.
+
+\- Migrated 21 existing monitoring alerts.
+
+\- Converted authenticated Collector API.
+
+\- Verified automatic retry after a delivery timeout.
+
+\- Verified live PROBLEM and RECOVERY events.
+
+\- Confirmed 23 alerts in PostgreSQL.
+
+\- Implemented a separate PostgreSQL regression test database.
+
+\- Implemented 24 individual PostgreSQL regression test cases.
+
+\- Retained SQLite for local monitoring and delivery storage.
+
