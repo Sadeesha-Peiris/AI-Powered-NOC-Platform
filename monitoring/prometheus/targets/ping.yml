@@ -1,0 +1,17 @@
+# Ping (ICMP) targets. Prometheus reloads this file automatically.
+# To add a real device:
+#   - targets: ["192.168.1.1"]
+#     labels: { device: MY-SWITCH, site: "Lab", kind: switch, ip: 192.168.1.1 }
+
+- targets: ["core-router-01"]
+  labels: { device: CORE-ROUTER-01, site: "Colombo DC · Rack A1", kind: router, ip: 10.20.0.1 }
+- targets: ["dist-switch-01"]
+  labels: { device: DIST-SWITCH-01, site: "Colombo DC · Rack A3", kind: switch, ip: 10.20.1.1 }
+- targets: ["access-switch-02"]
+  labels: { device: ACCESS-SWITCH-02, site: "Colombo HQ · Floor 2", kind: switch, ip: 10.20.2.1 }
+- targets: ["10.20.3.1"]
+  labels: { device: EDGE-SWITCH-03, site: "Colombo DC · Rack B4", kind: switch, ip: 10.20.3.1 }
+- targets: ["1.1.1.1"]
+  labels: { device: INTERNET-UPLINK, site: "Upstream ISP", kind: uplink, ip: 1.1.1.1 }
+- targets: ["host.docker.internal"]
+  labels: { device: NOC-SERVER-01, site: "Colombo DC · Rack A2", kind: server, ip: 10.20.10.10 }
