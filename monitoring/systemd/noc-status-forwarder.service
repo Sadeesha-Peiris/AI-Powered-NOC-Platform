@@ -1,0 +1,15 @@
+[Unit]
+Description=NOC Live Monitoring Status Forwarder
+After=network-online.target nagios.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nagios
+Group=nagios
+ExecStart=/usr/bin/python3 /opt/noc-monitoring/handlers/status_forwarder.py
+TimeoutStartSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true

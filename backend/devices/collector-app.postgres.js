@@ -6,6 +6,10 @@ const crypto = require('node:crypto');
 const { pool } = require('./postgres');
 
 const {
+    createStatusRouter
+} = require('./status-routes');
+
+const {
     createCollectorSettingsRouter
 } = require('./collector-settings-routes');
 
@@ -60,6 +64,8 @@ app.use(express.json({ limit: '32kb' }));
 
 app.use('/api/alerts', createAlertRouter(pool));
 
+app.use('/api/collector', createStatusRouter(pool));
+
 async function start() {
 
     await pool.query('SELECT 1');
@@ -74,3 +80,5 @@ start().catch(error => {
     console.error(error.message);
     process.exit(1);
 });
+
+app.use('/api/collector', createStatusRouter(pool));

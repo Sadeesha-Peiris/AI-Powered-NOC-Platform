@@ -83,8 +83,15 @@ before(async () => {
     safeDatabase = true;
 
     await pool.query(`
-        TRUNCATE alerts, incidents, services, devices
-        RESTART IDENTITY
+        TRUNCATE
+    service_live_status,
+    device_live_status,
+    collector_heartbeat,
+    alerts,
+    incidents,
+    services,
+    devices
+RESTART IDENTITY
     `);
 
     const app = express();
@@ -110,8 +117,15 @@ after(async () => {
     try {
         if (safeDatabase) {
             await pool.query(`
-                TRUNCATE alerts, incidents, services, devices
-                RESTART IDENTITY
+                TRUNCATE
+    service_live_status,
+    device_live_status,
+    collector_heartbeat,
+    alerts,
+    incidents,
+    services,
+    devices
+RESTART IDENTITY
             `);
         }
     } finally {

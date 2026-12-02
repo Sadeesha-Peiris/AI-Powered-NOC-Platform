@@ -6,6 +6,14 @@ const {
 } = require('./routes.postgres');
 
 const {
+    createLiveStatusRouter
+} = require('./live-status-routes');
+
+const {
+    createCollectorHealthRouter
+} = require('./collector-health-routes');
+
+const {
     createAlertRouter
 } = require('./alert-routes.postgres');
 
@@ -27,6 +35,13 @@ app.use((req, res, next) => {
 
     next();
 });
+
+app.use('/api/live', createLiveStatusRouter(pool));
+
+app.use(
+    '/api/collectors',
+    createCollectorHealthRouter(pool)
+);
 
 app.get('/api/health', async (req, res) => {
     try {

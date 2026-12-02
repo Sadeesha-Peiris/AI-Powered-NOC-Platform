@@ -39,8 +39,15 @@ test('Monitoring settings regression tests', async t => {
         safeDatabase = true;
 
         await pool.query(`
-            TRUNCATE alerts, incidents, services, devices
-            RESTART IDENTITY
+            TRUNCATE
+    service_live_status,
+    device_live_status,
+    collector_heartbeat,
+    alerts,
+    incidents,
+    services,
+    devices
+RESTART IDENTITY
         `);
 
         const device = await pool.query(`
@@ -222,8 +229,15 @@ test('Monitoring settings regression tests', async t => {
 
             if (safeDatabase) {
                 await pool.query(`
-                    TRUNCATE alerts, incidents, services, devices
-                    RESTART IDENTITY
+                    TRUNCATE
+    service_live_status,
+    device_live_status,
+    collector_heartbeat,
+    alerts,
+    incidents,
+    services,
+    devices
+RESTART IDENTITY
                 `);
             }
         } finally {
