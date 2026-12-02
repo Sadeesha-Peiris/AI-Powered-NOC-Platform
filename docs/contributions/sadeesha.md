@@ -90,3 +90,77 @@ Record the date, task ID, actual contributor, modified files, test results and G
 
 \- Actual contributor: Sadeesha.
 
+## Backend Development – 2026-12-02
+
+
+
+\### SP-06 – Device and Service Database
+
+\- Implemented relational database schema.
+
+\- Implemented database constraints and indexes.
+
+\- All 7 automated schema tests passed.
+
+
+
+\### SP-07 – Device and Service APIs
+
+\- Implemented REST API endpoints using Express.js.
+
+\- Implemented device and service CRUD operations.
+
+\- Implemented input validation and duplicate prevention.
+
+\- Implemented basic tenant-scoped data access.
+
+\- All 17 automated API tests passed.
+
+
+
+Total automated tests: 24
+
+Passed: 24
+
+Failed: 0
+
+
+
+Actual contributor: Sadeesha.
+
+## SP-08 – Alert Ingestion and Backend Integration
+
+
+
+Date: 2026-12-02
+
+
+
+\- Implemented Alert and Incident database tables.
+
+\- Implemented alert ingestion API.
+
+\- Implemented duplicate event prevention.
+
+\- Implemented 15-minute incident grouping.
+
+\- Implemented automatic incident resolution.
+
+\- Implemented persistent central SQLite storage.
+
+\- Implemented collector API authentication.
+
+\- Implemented Python Alert Forwarder.
+
+\- Implemented persistent delivery acknowledgements.
+
+\- Configured continuous forwarding using Systemd.
+
+\- Central database contains 21 alerts.
+
+\- Central database integrity verification passed.
+
+
+
+Actual contributor: Sadeesha.
+

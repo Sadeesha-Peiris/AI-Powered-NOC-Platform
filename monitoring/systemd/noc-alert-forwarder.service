@@ -1,0 +1,17 @@
+[Unit]
+Description=NOC Nagios Alert Forwarder
+After=network-online.target nagios.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nagios
+Group=nagios
+ExecStart=/usr/bin/python3 /opt/noc-monitoring/handlers/alert_forwarder.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
