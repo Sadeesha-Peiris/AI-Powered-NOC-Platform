@@ -72,3 +72,21 @@ Nagios, Device Management and Alert Ingestion
 
 Record the date, task ID, actual contributor, modified files, test results and Git commit for each completed task.
 
+
+
+\## Development Update – 2026-12-02
+
+
+
+\- SP-05: SSH monitoring verified successfully.
+
+\- Existing Nagios SSH configuration reused.
+
+\- SSH availability and failure detection tested.
+
+\- Event Handler and Alert Normalizer integration verified.
+
+\- Total normalized events: 19.
+
+\- Actual contributor: Sadeesha.
+
