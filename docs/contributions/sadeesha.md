@@ -128,3 +128,39 @@ Failed: 0
 
 Actual contributor: Sadeesha.
 
+## SP-08 – Alert Ingestion and Backend Integration
+
+
+
+Date: 2026-12-02
+
+
+
+\- Implemented Alert and Incident database tables.
+
+\- Implemented alert ingestion API.
+
+\- Implemented duplicate event prevention.
+
+\- Implemented 15-minute incident grouping.
+
+\- Implemented automatic incident resolution.
+
+\- Implemented persistent central SQLite storage.
+
+\- Implemented collector API authentication.
+
+\- Implemented Python Alert Forwarder.
+
+\- Implemented persistent delivery acknowledgements.
+
+\- Configured continuous forwarding using Systemd.
+
+\- Central database contains 21 alerts.
+
+\- Central database integrity verification passed.
+
+
+
+Actual contributor: Sadeesha.
+
