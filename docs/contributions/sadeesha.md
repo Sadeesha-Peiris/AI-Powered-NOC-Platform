@@ -204,3 +204,41 @@ Actual implementer: Sadeesha
 
 \- Retained SQLite for local monitoring and delivery storage.
 
+
+
+\## SP-12 – Individual Monitoring Settings
+
+
+
+Date: 2026-12-02
+
+Actual implementer: Sadeesha
+
+
+
+\- Implemented individual device check and retry intervals.
+
+\- Implemented configurable maximum check attempts.
+
+\- Implemented service-level settings and inheritance.
+
+\- Developed monitoring settings REST APIs.
+
+\- Developed authenticated collector settings retrieval.
+
+\- Implemented configuration revision detection.
+
+\- Developed automatic Nagios configuration synchronization.
+
+\- Implemented configuration backup, validation and reload.
+
+\- Implemented single-file and multi-file rollback.
+
+\- Configured a Systemd synchronization timer.
+
+\- Verified automatic backend-to-Nagios synchronization.
+
+\- Implemented 10 monitoring settings regression tests.
+
+\- Verified preservation of 23 central PostgreSQL alerts.
+

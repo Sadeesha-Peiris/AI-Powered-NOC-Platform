@@ -1,0 +1,6 @@
+[
+  "/usr/local/nagios/etc/objects/cisco.cfg",
+  "/usr/local/nagios/etc/objects/noc-lab-windows.cfg",
+  "/usr/local/nagios/etc/objects/noc-simulation.cfg",
+  "/usr/local/nagios/etc/objects/localhost.cfg"
+]

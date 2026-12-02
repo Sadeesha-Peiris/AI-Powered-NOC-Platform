@@ -9,6 +9,10 @@ const {
     createAlertRouter
 } = require('./alert-routes.postgres');
 
+const {
+    createSettingsRouter
+} = require('./settings-routes');
+
 const app = express();
 
 app.use(express.json({ limit: '32kb' }));
@@ -39,6 +43,8 @@ app.get('/api/health', async (req, res) => {
         });
     }
 });
+
+app.use('/api/devices', createSettingsRouter(pool));
 
 app.use('/api/devices', createDeviceRouter(pool));
 
