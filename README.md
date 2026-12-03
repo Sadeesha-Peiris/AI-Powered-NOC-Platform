@@ -146,3 +146,61 @@ Edit `Modelfile`, then run the same `ollama create noc-analyst -f Modelfile` com
 ### Licence
 
 Llama 3.1 is released under the [Llama 3.1 Community License](https://llama.meta.com/llama3_1/license/). If this project is ever distributed or offered as a service, review its attribution requirements (for example, displaying "Built with Llama").
+
+# AI Engine
+
+The AI engine of the AI-Powered NOC Platform. It analyses monitoring alerts with a **local** language model (Llama 3.1 8B through [Ollama](https://ollama.com)), so no cloud account or API key is needed and no monitoring data leaves the machine.
+
+This folder is being added in stages. **Stage 1 (this commit):** the Ollama client, a command-line prompt runner, the model definition (`Modelfile`), and a sample prompt. Later stages add the response validator, prompt builder, alert analyzer, forecasting, and an HTTP service for the web UI.
+
+## What is in this folder
+
+| File                             | Purpose                                                                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OllamaClient.java`              | Talks to the local Ollama server. `checkHealth()` verifies it is reachable. `generate(prompt)` sends a prompt and returns the model's JSON answer. `generate(prompt, system)` also overrides the system prompt for a single request |
+| `AiMain.java`                    | Command-line runner: reads a prompt from a text file, checks the server, prints the model's answer and how long it took                                                                                                             |
+| `Modelfile`                      | Defines the `noc-analyst` model: the NOC-analyst system prompt, low temperature, 4096-token context                                                                                                                                 |
+| `get-libs.ps1`                   | Downloads the Jackson JSON libraries into `lib/`                                                                                                                                                                                    |
+| `testcases/prompt-interface.txt` | Sample prompt for an interface-error incident                                                                                                                                                                                       |
+
+## Requirements
+
+- JDK 11 or newer
+- [Ollama](https://ollama.com) (setup below)
+- Windows with PowerShell (the commands below use Windows paths; adapt them for other systems)
+
+<!-- PASTE THE "Setting up the AI model (Ollama + noc-analyst)" SECTION HERE, from "### Requirements" down to "### Licence" -->
+
+## Build and run
+
+Run these from the root folder (the one containing this README):
+
+```powershell
+.\get-libs.ps1
+mkdir out -Force
+javac -cp "lib/*" -d out (Get-ChildItem src -Filter *.java).FullName
+java -cp "out;lib/*" AiMain testcases\prompt-interface.txt
+```
+
+Ollama must be running. The output is a single JSON object with `observations`, `likely_causes`, `summary`, `recommended_actions`, `confidence` and `missing_data`. For the sample prompt the top-ranked cause should be the duplex mismatch between the router and the switch. A run takes about 30 seconds on the development laptop.
+
+### Prompt file format
+
+A prompt is plain text with up to three sections, in this order:
+
+```
+DOMAIN RULES:      (optional) rules for this kind of alert
+ALLOWED COMMANDS:  (optional) the only commands the model may suggest
+DATA:              the alert and context the analysis is based on
+```
+
+The general behaviour (output format, evidence-only reasoning, confidence rules) lives in the `Modelfile`. The alert-specific parts go in the prompt, which later stages build automatically.
+
+## Configuration
+
+Server URL (`http://localhost:11434`), model name (`noc-analyst`) and the 120-second timeout are set in `AiMain.java` for now. Later stages move them into one place.
+
+## Status and limitations
+
+- Output comes from an 8B model and can be wrong. Later stages add a validator that checks structure, evidence, and suggested commands.
+- Nothing here connects to Prometheus or PostgreSQL yet. Context will come from a mock data source first, then the real one.
