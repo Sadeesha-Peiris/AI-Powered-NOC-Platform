@@ -56,3 +56,7 @@ secrets.json
 .tmp/
 .cache/
 output/
+
+# JAVA
+.class
+lib.jar
