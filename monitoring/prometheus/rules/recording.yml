@@ -1,0 +1,29 @@
+# Recording rules: Prometheus evaluates these every 15 s and stores the results as new series,
+# so long-range trend and SLA queries read a few precomputed series instead of raw samples.
+groups:
+  - name: availability
+    rules:
+      # 1 = answered every ping in the window, 0 = answered none.
+      - record: device:availability:avg_over_time_1h
+        expr: avg_over_time(probe_success{job="ping"}[1h])
+      - record: device:availability:avg_over_time_1d
+        expr: avg_over_time(probe_success{job="ping"}[1d])
+      # Round-trip time of successful pings only (failed probes report 0).
+      - record: device:ping_rtt_seconds:last
+        expr: max by (device, site, kind, ip) (probe_icmp_duration_seconds{job="ping",phase="rtt"} > 0)
+
+  - name: traffic
+    rules:
+      - record: device:if_in_bps:rate5m
+        expr: sum by (device, site, kind, ip) (rate(ifHCInOctets{job="snmp"}[5m])) * 8
+      - record: device:if_out_bps:rate5m
+        expr: sum by (device, site, kind, ip) (rate(ifHCOutOctets{job="snmp"}[5m])) * 8
+      - record: device:if_errors:rate5m
+        expr: sum by (device, site, kind, ip) (rate(ifInErrors{job="snmp"}[5m]) + rate(ifOutErrors{job="snmp"}[5m]))
+
+  - name: servers
+    rules:
+      - record: device:cpu_utilisation:ratio
+        expr: 1 - avg by (device) (rate(node_cpu_seconds_total{mode="idle"}[1m]))
+      - record: device:memory_utilisation:ratio
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes

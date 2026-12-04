@@ -1,0 +1,152 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Acceptance checks from SRS section 8, run against the demo data.
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+function nav(page: Page) {
+  return page.getByRole("complementary");
+}
+
+test.describe("login and role access (FR-01 to FR-04)", () => {
+  test("invalid credentials show an error", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill("admin@innovera.online");
+    await page.getByLabel("Password").fill("wrong-password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.locator(".login-form [role=alert]")).toContainText("valid email and password");
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test("disabled accounts cannot sign in", async ({ page }) => {
+    await signIn(page, "operator@innovera.online");
+    await expect(page.locator(".login-form [role=alert]")).toContainText("active account");
+  });
+
+  test("administrator gets the operations overview and every section", async ({ page }) => {
+    await signIn(page, "admin@innovera.online");
+    await expect(page.getByRole("heading", { level: 1, name: "Operations overview" })).toBeVisible();
+    for (const link of ["Alerts", "Incidents", "Uptime and SLA", "Reports", "Users and roles", "Tenant settings"]) {
+      await expect(nav(page).getByRole("link", { name: link })).toBeVisible();
+    }
+  });
+
+  test("engineer gets operational pages but not administration", async ({ page }) => {
+    await signIn(page, "perera@innovera.online");
+    await expect(page.getByRole("heading", { level: 1, name: "Engineer dashboard" })).toBeVisible();
+    await expect(nav(page).getByRole("link", { name: "Alerts" })).toBeVisible();
+    await expect(nav(page).getByRole("link", { name: "Users and roles" })).toHaveCount(0);
+    await page.goto("/users");
+    await expect(page.getByText("You don't have access to this page")).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+  });
+
+  test("management viewer gets read-only executive pages", async ({ page }) => {
+    await signIn(page, "lead@innovera.online");
+    await expect(page.getByRole("heading", { level: 1, name: "Executive dashboard" })).toBeVisible();
+    await expect(nav(page).getByRole("link", { name: "Reports" })).toBeVisible();
+    await expect(nav(page).getByRole("link", { name: "Alerts" })).toHaveCount(0);
+    await page.goto("/alerts");
+    await expect(page.getByText("You don't have access to this page")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Acknowledge/ })).toHaveCount(0);
+  });
+
+  test("sign out returns to the login page and protects pages", async ({ page }) => {
+    await signIn(page, "admin@innovera.online");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login$/);
+  });
+});
+
+test.describe("alerts and incidents (FR-16 to FR-18)", () => {
+  test("engineer filters alerts and acknowledges one", async ({ page }) => {
+    await signIn(page, "perera@innovera.online");
+    await nav(page).getByRole("link", { name: "Alerts" }).click();
+    await page.getByLabel("Filter by severity").selectOption("Minor");
+    const rows = page.locator("tbody tr");
+    await expect(rows).toHaveCount(2);
+    await page.getByLabel("Filter by severity").selectOption("All severities");
+    await page.getByLabel("Filter by device").selectOption({ label: "EDGE-SWITCH-03" });
+    await expect(rows).toHaveCount(1);
+    await page.getByRole("button", { name: "Acknowledge ALT-0042" }).click();
+    const row = rows.filter({ hasText: "ALT-0042" });
+    await expect(row).toContainText("Acknowledged");
+    await expect(row).toContainText("by Ops Engineer 01");
+    await row.getByRole("button", { name: "View details for ALT-0042" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Ops Engineer 01");
+  });
+
+  test("engineer creates an incident from an alert, assigns it and resolves it", async ({ page }) => {
+    await signIn(page, "perera@innovera.online");
+    await page.goto("/alerts");
+    await page.getByRole("button", { name: "View details for ALT-0044" }).click();
+    await page.getByRole("button", { name: "Create incident" }).click();
+    await page.getByLabel("First note").fill("Checking the patch cable on Fa0/1.");
+    await page.getByRole("button", { name: "Create incident" }).click();
+    await expect(page.getByRole("status")).toContainText("Incident INC-0013 created");
+
+    await page.goto("/incidents#INC-0013");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("ALT-0044");
+    await expect(dialog).toContainText("Checking the patch cable");
+    await dialog.getByLabel("Assigned to").selectOption({ label: "NOC Admin" });
+    await dialog.getByLabel("Status").selectOption("Resolved");
+    await dialog.getByLabel("Note").fill("Replaced the cable. Errors stopped.");
+    await dialog.getByRole("button", { name: "Save update" }).click();
+    await expect(dialog.locator(".timeline")).toContainText("Assigned to NOC Admin.");
+    await expect(dialog.locator(".timeline")).toContainText("Status changed to Resolved.");
+    await expect(dialog.locator(".timeline")).toContainText("Replaced the cable.");
+  });
+});
+
+test.describe("reporting (FR-25 to FR-28)", () => {
+  test("viewer downloads an availability report as CSV", async ({ page }) => {
+    await signIn(page, "lead@innovera.online");
+    await nav(page).getByRole("link", { name: "Reports" }).click();
+    await expect(page.getByText("Period", { exact: true })).toBeVisible();
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
+    expect(download.suggestedFilename()).toBe("availability-and-sla-this-month.csv");
+    const csv = await (await download.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString("utf8"));
+    expect(csv).toContain('"Device","Type","Site","Uptime %","Target %","Downtime (min)","SLA"');
+    expect(csv).toContain('"EDGE-SWITCH-03"');
+  });
+
+  test("SLA page labels missed targets in text, not only color", async ({ page }) => {
+    await signIn(page, "lead@innovera.online");
+    await page.goto("/sla");
+    const row = page.locator("tbody tr", { hasText: "EDGE-SWITCH-03" });
+    await expect(row).toContainText("Missed");
+  });
+});
+
+test("demo session refresh keeps the user signed in", async ({ page }) => {
+  await signIn(page, "admin@innovera.online");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Expire the access token but keep the refresh window open, then reload.
+  await page.evaluate(() => {
+    const key = "innovera-session";
+    const session = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...session, accessExpiresAt: Date.now() - 1000 }));
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Operations overview" })).toBeVisible();
+  const renewed = await page.evaluate(() => JSON.parse(localStorage.getItem("innovera-session")!).accessExpiresAt);
+  expect(renewed).toBeGreaterThan(Date.now());
+});
+
+test("real-time feed adds new alerts without a page refresh (SRS 6.2)", async ({ page }) => {
+  await page.clock.install();
+  await signIn(page, "perera@innovera.online");
+  await page.goto("/alerts");
+  await expect(page.locator("tbody tr", { hasText: "ALT-0046" })).toHaveCount(0);
+  await page.clock.fastForward(46_000);
+  await expect(page.getByRole("status")).toContainText("New major alert ALT-0046");
+  await expect(page.locator("tbody tr", { hasText: "ALT-0046" })).toContainText("Uplink Gi1/0/1 utilisation above 85%");
+});

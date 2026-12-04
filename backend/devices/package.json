@@ -1,0 +1,21 @@
+{
+  "name": "devices",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 postgres.test.js settings.test.js live-status.test.js",
+    "start": "node app.postgres.js",
+    "start:collector": "node collector-app.postgres.js",
+    "test:sqlite": "node --test routes.test.js ingest.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
