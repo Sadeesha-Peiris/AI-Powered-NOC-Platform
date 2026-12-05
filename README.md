@@ -40,6 +40,10 @@ A web-based AI-powered Network Operations Center platform for monitoring network
 | Supun     | Backend, security, Prometheus, Grafana and Docker | feature/backend    |
 | Kaveena   | Netdata, metrics and notifications                | feature/metrics    |
 
+## AI Engine
+
+Local-LLM alert analysis (Ollama + Llama 3.1 8B). Setup, build and run: [ai-engine/README.md](ai-engine/README.md)
+
 ## Development Status
 
 Under development.

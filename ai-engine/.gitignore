@@ -1,0 +1,6 @@
+# Compiled classes (created by the javac step in the README)
+/out/
+*.class
+
+# Libraries, restored by get-libs.ps1
+/lib/
