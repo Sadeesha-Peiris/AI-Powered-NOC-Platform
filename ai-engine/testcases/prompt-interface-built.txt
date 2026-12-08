@@ -1,0 +1,20 @@
+DOMAIN RULES:
+1. Rising input errors or CRC errors with packet loss point to the physical/link layer first (cable, SFP, duplex mismatch, loop).
+2. A duplex or speed difference between the two ends of a link directly explains CRC errors and drops.
+3. High CPU alongside interface errors is usually a symptom.
+
+ALLOWED COMMANDS:
+- show interfaces Gi0/1
+- show interfaces Gi0/1 transceiver detail
+- show logging | include Gi0/1
+- show spanning-tree interface Gi0/1
+
+DATA:
+Device Router-01.
+Packet loss 40% for 10 min.
+CPU 95% (IP Input process 70%).
+Gi0/1: input errors 1240 in 10 min (CRC 1180), negotiated half duplex, speed 1000.
+Neighbor Switch-02 Gi0/24: full duplex.
+Link flaps in last 24h: 0.
+SFP optical levels: normal.
+Config changes in last 7 days: none.

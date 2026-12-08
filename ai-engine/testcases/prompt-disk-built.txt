@@ -1,0 +1,22 @@
+DOMAIN RULES:
+1. Page cache (buff/cache) is reclaimable memory. Do not treat high memory use as a fault when most of it is cache.
+2. A log directory growing steadily after a log-level or config change points to that change. A missing or stale log rotation job makes it worse.
+3. Estimate time until the disk is full from the growth rate and capacity. If capacity is unknown, list it in missing_data.
+4. Do not recommend deleting files blindly or restarting the application as a first step.
+
+ALLOWED COMMANDS:
+- df -h /var
+- ls -lh /var/log/app
+- systemctl status logrotate.timer
+- journalctl -u logrotate --since "10 days ago"
+
+DATA:
+Device App-01 (application server).
+Disk /var: 94% used, was 71% six hours ago.
+Disk /var/log/app: 38 GB, growing about 4 GB per hour.
+Disk /data: 41% used, stable.
+Memory 88% used (page cache 61%, application processes 27%).
+CPU 14%.
+Application health check: responding normally, response time 120 ms.
+Config change yesterday 16:40: application log level changed from INFO to DEBUG.
+Log rotation job: last successful run 9 days ago.

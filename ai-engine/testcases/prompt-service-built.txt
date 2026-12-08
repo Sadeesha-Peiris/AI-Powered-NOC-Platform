@@ -1,0 +1,24 @@
+DOMAIN RULES:
+1. A process killed by the OOM killer is the victim, not the cause. The cause is whatever consumed the memory. Name the largest consumer.
+2. Host ping and SSH OK only mean the host is reachable, not that the service is healthy.
+3. Connection refused with no firewall or config changes points to the service not running, not to the network.
+4. Never recommend rebooting the host. Restart only the killed service, after the memory consumer is dealt with.
+
+ALLOWED COMMANDS:
+- systemctl restart payment-api (disruptive: only after the memory consumer is stopped)
+- systemctl status payment-api
+- journalctl -k | grep -i "out of memory"
+- ps aux --sort=-%mem | head
+- free -h
+
+DATA:
+Device Web-02 (application server).
+Service payment-api: CRITICAL, connection refused on port 8443, down for 4 min.
+Host ping: OK. SSH: OK.
+Memory 97% used, swap 100% used.
+Kernel log 5 min ago: Out of memory, killed process payment-api.
+Process report-batch: started 10 min ago, using 11 GB of memory.
+Disk usage: 52%.
+CPU 38%.
+Firewall rule changes in last 7 days: none.
+Config changes in last 7 days: none.
