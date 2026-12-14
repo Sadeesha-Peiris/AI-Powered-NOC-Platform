@@ -1,6 +1,8 @@
 const express = require('express');
 const { isIP } = require('node:net');
 
+const { lockInventory } = require('./inventory-lock');
+
 const DEVICE_TYPES = [
     'ROUTER', 'SWITCH', 'FIREWALL', 'SERVER', 'OTHER'
 ];
@@ -124,13 +126,20 @@ function createDeviceRouter(pool) {
 
     // CREATE DEVICE
 
-    router.post('/', handle(async (req, res) => {
+router.post('/', handle(async (req, res) => {
 
-        const b = req.body || {};
+    const b = req.body || {};
 
-        validateDevice(b);
+    validateDevice(b);
 
-        const result = await pool.query(`
+    const client = await pool.connect();
+
+    try {
+
+        await client.query('BEGIN');
+	await lockInventory(client, req.user.tenantId);
+
+        const result = await client.query(`
             INSERT INTO devices
             (tenant_id, collector_id, name,
              ip_address, device_type)
@@ -144,18 +153,61 @@ function createDeviceRouter(pool) {
             b.device_type
         ]);
 
+        await client.query(`
+            DELETE FROM onboarding_exclusions
+            WHERE tenant_id = $1
+              AND collector_id = $2
+              AND host_name = $3
+              AND service_name = ''
+        `, [
+            req.user.tenantId,
+            b.collector_id.trim(),
+            b.name.trim()
+        ]);
+
+        await client.query('COMMIT');
+
         res.status(201).json(result.rows[0]);
-    }));
+
+    } catch (error) {
+
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+
+        client.release();
+    }
+}));
 
     // UPDATE DEVICE
 
-    router.put('/:id', handle(async (req, res) => {
+router.put('/:id', handle(async (req, res) => {
 
-        const b = req.body || {};
+    const b = req.body || {};
+    validateDevice(b);
 
-        validateDevice(b);
+    const client = await pool.connect();
 
-        const result = await pool.query(`
+    try {
+
+        await client.query('BEGIN');
+        await lockInventory(client, req.user.tenantId);
+
+        const previous = await client.query(`
+            SELECT name, collector_id
+            FROM devices
+            WHERE id = $1 AND tenant_id = $2
+            FOR UPDATE
+        `, [req.params.id, req.user.tenantId]);
+
+        if (!previous.rowCount) {
+            fail(404, 'Device not found');
+        }
+
+        const old = previous.rows[0];
+
+        const result = await client.query(`
             UPDATE devices SET
                 collector_id = $1,
                 name = $2,
@@ -173,29 +225,124 @@ function createDeviceRouter(pool) {
             req.user.tenantId
         ]);
 
-        if (!result.rowCount) {
-            fail(404, 'Device not found');
+        const updated = result.rows[0];
+
+        if (old.name !== updated.name ||
+            old.collector_id !== updated.collector_id) {
+
+            await client.query(`
+                INSERT INTO onboarding_exclusions (
+                    tenant_id, collector_id,
+                    host_name, service_name
+                )
+                VALUES ($1, $2, $3, '')
+                ON CONFLICT DO NOTHING
+            `, [
+                req.user.tenantId,
+                old.collector_id,
+                old.name
+            ]);
+
+            await client.query(`
+                INSERT INTO onboarding_exclusions (
+                    tenant_id, collector_id,
+                    host_name, service_name
+                )
+                SELECT tenant_id, $4, $5, service_name
+                FROM onboarding_exclusions
+                WHERE tenant_id = $1
+                  AND collector_id = $2
+                  AND host_name = $3
+                  AND service_name <> ''
+                ON CONFLICT DO NOTHING
+            `, [
+                req.user.tenantId,
+                old.collector_id,
+                old.name,
+                updated.collector_id,
+                updated.name
+            ]);
+
+            await client.query(`
+                DELETE FROM onboarding_exclusions
+                WHERE tenant_id = $1
+                  AND collector_id = $2
+                  AND host_name = $3
+                  AND service_name = ''
+            `, [
+                req.user.tenantId,
+                updated.collector_id,
+                updated.name
+            ]);
         }
 
-        res.json(result.rows[0]);
-    }));
+        await client.query('COMMIT');
+
+        res.json(updated);
+
+    } catch (error) {
+
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+
+        client.release();
+    }
+}));
 
     // DELETE DEVICE
 
-    router.delete('/:id', handle(async (req, res) => {
+router.delete('/:id', handle(async (req, res) => {
 
-        const result = await pool.query(`
+    const client = await pool.connect();
+
+    try {
+
+        await client.query('BEGIN');
+	await lockInventory(client, req.user.tenantId);
+
+        const result = await client.query(`
             DELETE FROM devices
             WHERE id = $1 AND tenant_id = $2
-            RETURNING id
+            RETURNING id, collector_id, name
         `, [req.params.id, req.user.tenantId]);
 
         if (!result.rowCount) {
             fail(404, 'Device not found');
         }
 
+        const device = result.rows[0];
+
+        await client.query(`
+            INSERT INTO onboarding_exclusions (
+                tenant_id,
+                collector_id,
+                host_name,
+                service_name
+            )
+            VALUES ($1, $2, $3, '')
+            ON CONFLICT DO NOTHING
+        `, [
+            req.user.tenantId,
+            device.collector_id,
+            device.name
+        ]);
+
+        await client.query('COMMIT');
+
         res.json({ success: true });
-    }));
+
+    } catch (error) {
+
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+
+        client.release();
+    }
+}));
 
     // LIST SERVICES
 
@@ -223,44 +370,114 @@ function createDeviceRouter(pool) {
 
     // CREATE SERVICE
 
-    router.post('/:id/services', handle(async (req, res) => {
+router.post('/:id/services', handle(async (req, res) => {
 
-        const b = req.body || {};
+    const b = req.body || {};
 
-        validateService(b);
+    validateService(b);
 
-        const result = await pool.query(`
-            INSERT INTO services
-            (device_id, name, check_type, port)
-            SELECT id, $1, $2, $3
+    const client = await pool.connect();
+
+    try {
+
+        await client.query('BEGIN');
+	await lockInventory(client, req.user.tenantId);
+
+        const device = await client.query(`
+            SELECT id, name, collector_id
             FROM devices
-            WHERE id = $4 AND tenant_id = $5
-            RETURNING *
+            WHERE id = $1 AND tenant_id = $2
+            FOR UPDATE
         `, [
-            b.name.trim(),
-            b.check_type,
-            b.port ?? null,
             req.params.id,
             req.user.tenantId
         ]);
 
-        if (!result.rowCount) {
+        if (!device.rowCount) {
             fail(404, 'Device not found');
         }
 
+        const host = device.rows[0];
+
+        const result = await client.query(`
+            INSERT INTO services
+            (device_id, name, check_type, port)
+            VALUES ($1, $2, $3, $4)
+            RETURNING *
+        `, [
+            host.id,
+            b.name.trim(),
+            b.check_type,
+            b.port ?? null
+        ]);
+
+        await client.query(`
+            DELETE FROM onboarding_exclusions
+            WHERE tenant_id = $1
+              AND collector_id = $2
+              AND host_name = $3
+              AND service_name = $4
+        `, [
+            req.user.tenantId,
+            host.collector_id,
+            host.name,
+            b.name.trim()
+        ]);
+
+        await client.query('COMMIT');
+
         res.status(201).json(result.rows[0]);
-    }));
+
+    } catch (error) {
+
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+
+        client.release();
+    }
+}));
 
     // UPDATE SERVICE
 
-    router.put('/:id/services/:serviceId',
-        handle(async (req, res) => {
+router.put('/:id/services/:serviceId',
+    handle(async (req, res) => {
 
-            const b = req.body || {};
+        const b = req.body || {};
+        validateService(b);
 
-            validateService(b);
+        const client = await pool.connect();
 
-            const result = await pool.query(`
+        try {
+
+            await client.query('BEGIN');
+            await lockInventory(client, req.user.tenantId);
+
+            const previous = await client.query(`
+                SELECT
+                    s.name AS service_name,
+                    d.name AS host_name,
+                    d.collector_id
+                FROM services s
+                JOIN devices d ON d.id = s.device_id
+                WHERE s.id = $1
+                  AND d.id = $2
+                  AND d.tenant_id = $3
+                FOR UPDATE OF s
+            `, [
+                req.params.serviceId,
+                req.params.id,
+                req.user.tenantId
+            ]);
+
+            if (!previous.rowCount) {
+                fail(404, 'Service not found');
+            }
+
+            const old = previous.rows[0];
+
+            const result = await client.query(`
                 UPDATE services s SET
                     name = $1,
                     check_type = $2,
@@ -268,9 +485,9 @@ function createDeviceRouter(pool) {
                     updated_at = NOW()
                 FROM devices d
                 WHERE s.device_id = d.id
-                    AND s.id = $4
-                    AND d.id = $5
-                    AND d.tenant_id = $6
+                  AND s.id = $4
+                  AND d.id = $5
+                  AND d.tenant_id = $6
                 RETURNING s.*
             `, [
                 b.name.trim(),
@@ -281,27 +498,77 @@ function createDeviceRouter(pool) {
                 req.user.tenantId
             ]);
 
-            if (!result.rowCount) {
-                fail(404, 'Service not found');
+            const updated = result.rows[0];
+
+            if (old.service_name !== updated.name) {
+
+                await client.query(`
+                    INSERT INTO onboarding_exclusions (
+                        tenant_id, collector_id,
+                        host_name, service_name
+                    )
+                    VALUES ($1, $2, $3, $4)
+                    ON CONFLICT DO NOTHING
+                `, [
+                    req.user.tenantId,
+                    old.collector_id,
+                    old.host_name,
+                    old.service_name
+                ]);
+
+                await client.query(`
+                    DELETE FROM onboarding_exclusions
+                    WHERE tenant_id = $1
+                      AND collector_id = $2
+                      AND host_name = $3
+                      AND service_name = $4
+                `, [
+                    req.user.tenantId,
+                    old.collector_id,
+                    old.host_name,
+                    updated.name
+                ]);
             }
 
-            res.json(result.rows[0]);
-        })
-    );
+            await client.query('COMMIT');
+
+            res.json(updated);
+
+        } catch (error) {
+
+            await client.query('ROLLBACK');
+            throw error;
+
+        } finally {
+
+            client.release();
+        }
+    })
+);
 
     // DELETE SERVICE
 
-    router.delete('/:id/services/:serviceId',
-        handle(async (req, res) => {
+router.delete('/:id/services/:serviceId',
+    handle(async (req, res) => {
 
-            const result = await pool.query(`
+        const client = await pool.connect();
+
+        try {
+
+            await client.query('BEGIN');
+	    await lockInventory(client, req.user.tenantId);
+
+            const result = await client.query(`
                 DELETE FROM services s
                 USING devices d
                 WHERE s.device_id = d.id
                     AND s.id = $1
                     AND d.id = $2
                     AND d.tenant_id = $3
-                RETURNING s.id
+                RETURNING
+                    s.name AS service_name,
+                    d.name AS host_name,
+                    d.collector_id
             `, [
                 req.params.serviceId,
                 req.params.id,
@@ -312,9 +579,39 @@ function createDeviceRouter(pool) {
                 fail(404, 'Service not found');
             }
 
+            const service = result.rows[0];
+
+            await client.query(`
+                INSERT INTO onboarding_exclusions (
+                    tenant_id,
+                    collector_id,
+                    host_name,
+                    service_name
+                )
+                VALUES ($1, $2, $3, $4)
+                ON CONFLICT DO NOTHING
+            `, [
+                req.user.tenantId,
+                service.collector_id,
+                service.host_name,
+                service.service_name
+            ]);
+
+            await client.query('COMMIT');
+
             res.json({ success: true });
-        })
-    );
+
+        } catch (error) {
+
+            await client.query('ROLLBACK');
+            throw error;
+
+        } finally {
+
+            client.release();
+        }
+    })
+);
 
     // ERROR HANDLING
 

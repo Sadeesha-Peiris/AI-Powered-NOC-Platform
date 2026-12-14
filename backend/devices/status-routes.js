@@ -1,3 +1,6 @@
+const { autoOnboard } = require('./auto-onboarding');
+const { lockInventory } = require('./inventory-lock');
+
 const {
     publishRealtimeEvent
 } = require('./realtime-publisher');
@@ -214,6 +217,7 @@ function createStatusRouter(pool) {
             client = await pool.connect();
 
             await client.query('BEGIN');
+	    await lockInventory(client, tenantId);
 
             const heartbeat = await client.query(`
                 INSERT INTO collector_heartbeat (
@@ -259,6 +263,13 @@ function createStatusRouter(pool) {
 
             let matchedHosts = 0;
             let matchedServices = 0;
+
+	    const onboarding = await autoOnboard(
+    client,
+    tenantId,
+    collectorId,
+    data
+);
 
             const unmatchedHosts = [];
             const unmatchedServices = [];
@@ -380,13 +391,15 @@ if (change.changed) {
 
             await client.query('COMMIT');
 
-            return res.json({
-                success: true,
-                matchedHosts,
-                matchedServices,
-                unmatchedHosts,
-                unmatchedServices
-            });
+           return res.json({
+    success: true,
+    matchedHosts,
+    matchedServices,
+    unmatchedHosts,
+    unmatchedServices,
+    createdDevices: onboarding.createdDevices,
+    createdServices: onboarding.createdServices
+});
 
         } catch (error) {
 
@@ -396,9 +409,11 @@ if (change.changed) {
 
             console.error('Status ingestion failed:', error.message);
 
-            return res.status(500).json({
-                error: 'Status ingestion failed'
-            });
+            return res.status(error.status === 400 ? 400 : 500).json({
+    error: error.status === 400
+        ? error.message
+        : 'Status ingestion failed'
+});
 
         } finally {
 
