@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+from object_metadata import collect_metadata
 import json
 import re
 from pathlib import Path
@@ -130,6 +130,7 @@ def collect():
         text = file.read()
 
     hosts, services = parse_status(text)
+    metadata = collect_metadata()
 
     return {
         "schemaVersion": 1,
@@ -138,7 +139,8 @@ def collect():
             timezone.utc
         ).isoformat(),
         "hosts": hosts,
-        "services": services
+        "services": services,
+        "metadata": metadata
     }
 
 
