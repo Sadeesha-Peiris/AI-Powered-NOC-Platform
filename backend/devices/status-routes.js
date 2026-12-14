@@ -1,3 +1,7 @@
+const {
+    publishRealtimeEvent
+} = require('./realtime-publisher');
+
 const express = require('express');
 
 const HOST_STATES = [
@@ -77,8 +81,16 @@ async function upsertStatus(
         ? 'service_id'
         : 'device_id';
 
-    await client.query(`
-        INSERT INTO ${table} (
+
+    const previous = await client.query(`
+    SELECT status
+    FROM ${table}
+    WHERE ${idColumn} = $1
+    FOR UPDATE
+`, [id]);
+
+    const updated = await client.query(`
+    INSERT INTO ${table} (
             ${idColumn},
             status,
             has_been_checked,
@@ -112,6 +124,7 @@ async function upsertStatus(
             collected_at = EXCLUDED.collected_at,
             received_at = NOW()
         WHERE EXCLUDED.collected_at > ${table}.collected_at
+RETURNING status
     `, [
         id,
         record.status,
@@ -126,6 +139,15 @@ async function upsertStatus(
         record.executionTime,
         collectedAt
     ]);
+
+return {
+    changed: updated.rowCount > 0 &&
+        previous.rows[0]?.status !== record.status,
+
+    previousStatus: previous.rows[0]?.status ?? null,
+
+    currentStatus: record.status
+};
 }
 
 function createStatusRouter(pool) {
@@ -260,13 +282,29 @@ function createStatusRouter(pool) {
                     continue;
                 }
 
-                await upsertStatus(
-                    client,
-                    false,
-                    result.rows[0].id,
-                    host,
-                    data.collectedAt
-                );
+                const change = await upsertStatus(
+    client,
+    false,
+    result.rows[0].id,
+    host,
+    data.collectedAt
+);
+
+if (change.changed) {
+    await publishRealtimeEvent(
+        client,
+        tenantId,
+        'device.status_changed',
+        {
+            collectorId,
+            deviceId: result.rows[0].id,
+            deviceName: host.hostName,
+            previousStatus: change.previousStatus,
+            currentStatus: change.currentStatus,
+            collectedAt: data.collectedAt
+        }
+    );
+}
 
                 matchedHosts++;
             }
@@ -299,13 +337,30 @@ function createStatusRouter(pool) {
                     continue;
                 }
 
-                await upsertStatus(
-                    client,
-                    true,
-                    result.rows[0].id,
-                    service,
-                    data.collectedAt
-                );
+               const change = await upsertStatus(
+    client,
+    true,
+    result.rows[0].id,
+    service,
+    data.collectedAt
+);
+
+if (change.changed) {
+    await publishRealtimeEvent(
+        client,
+        tenantId,
+        'service.status_changed',
+        {
+            collectorId,
+            serviceId: result.rows[0].id,
+            deviceName: service.hostName,
+            serviceName: service.serviceName,
+            previousStatus: change.previousStatus,
+            currentStatus: change.currentStatus,
+            collectedAt: data.collectedAt
+        }
+    );
+}
 
                 matchedServices++;
             }

@@ -1,3 +1,7 @@
+const {
+    publishRealtimeEvent
+} = require('../devices/realtime-publisher');
+
 function fail(status, message) {
     throw Object.assign(new Error(message), { status });
 }
@@ -379,10 +383,31 @@ async function ingestAlert(pool, event, collector) {
         }
 
         const finalIncident = await client.query(`
-            SELECT status FROM incidents WHERE id = $1
-        `, [incidentId]);
+    SELECT status FROM incidents WHERE id = $1
+`, [incidentId]);
 
-        await client.query('COMMIT');
+await publishRealtimeEvent(
+    client,
+    tenantId,
+    'alert.new',
+    {
+        alertId: alert.rows[0].id,
+        incidentId,
+        incidentStatus: finalIncident.rows[0].status,
+        collectorId,
+        deviceId: device.id,
+        deviceName: device.name,
+        serviceId,
+        serviceName: event.serviceName ?? null,
+        objectType: event.objectType,
+        eventType: event.eventType,
+        severity: event.severity,
+        currentState: event.currentState,
+        occurredAt: occurredAt.toISOString()
+    }
+);
+
+await client.query('COMMIT');
 
         return {
             duplicate: false,
