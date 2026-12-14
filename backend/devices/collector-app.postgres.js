@@ -80,5 +80,3 @@ start().catch(error => {
     console.error(error.message);
     process.exit(1);
 });
-
-app.use('/api/collector', createStatusRouter(pool));

@@ -1,3 +1,14 @@
+const {
+    startCollectorHealthWatcher
+} = require('./collector-health-watcher');
+
+const {
+    startRealtimeListener
+} = require('./realtime-listener');
+
+const { createServer } = require('node:http');
+const { createRealtimeServer } = require('./realtime');
+
 const express = require('express');
 const { pool } = require('./postgres');
 
@@ -22,6 +33,13 @@ const {
 } = require('./settings-routes');
 
 const app = express();
+
+const httpServer = createServer(app);
+const io = createRealtimeServer(httpServer);
+
+startRealtimeListener(pool, io);
+
+startCollectorHealthWatcher(pool, io);
 
 app.use(express.json({ limit: '32kb' }));
 
@@ -72,7 +90,7 @@ app.use('/api/alerts', (req, res, next) => {
     next();
 }, createAlertRouter(pool));
 
-app.listen(3003, '127.0.0.1', () => {
+httpServer.listen(3003, '127.0.0.1', () => {
     console.log('PostgreSQL backend running');
     console.log('Device API: /api/devices');
     console.log('Alert API: /api/alerts/ingest');
