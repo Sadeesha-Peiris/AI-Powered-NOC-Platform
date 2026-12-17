@@ -4,8 +4,16 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function signIn(page: Page, email: string) {
   await page.goto("/login");
+
+  const button = page.getByRole("button", {
+    name: "Sign in"
+  });
+
+  await expect(button).toBeEnabled();
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Password").fill("innovera-demo");
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await button.click();
 }
 
 function nav(page: Page) {
@@ -143,10 +151,39 @@ test("demo session refresh keeps the user signed in", async ({ page }) => {
 
 test("real-time feed adds new alerts without a page refresh (SRS 6.2)", async ({ page }) => {
   await page.clock.install();
+
   await signIn(page, "perera@innovera.online");
-  await page.goto("/alerts");
-  await expect(page.locator("tbody tr", { hasText: "ALT-0046" })).toHaveCount(0);
-  await page.clock.fastForward(46_000);
-  await expect(page.getByRole("status")).toContainText("New major alert ALT-0046");
-  await expect(page.locator("tbody tr", { hasText: "ALT-0046" })).toContainText("Uplink Gi1/0/1 utilisation above 85%");
+
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Engineer dashboard"
+    })
+  ).toBeVisible();
+
+  await nav(page).getByRole("link", {
+    name: "Alerts"
+  }).click();
+
+  await expect(
+    page.getByRole("button", {
+      name: "Acknowledge ALT-0042"
+    })
+  ).toBeVisible();
+
+  const alertRow = page.locator("tbody tr", {
+    hasText: "ALT-0046"
+  });
+
+  await expect(alertRow).toHaveCount(0);
+
+  await page.clock.runFor(46_000);
+
+  await expect(alertRow).toContainText(
+    "Uplink Gi1/0/1 utilisation above 85%"
+  );
+
+  await expect(page.getByRole("status")).toContainText(
+    "New major alert ALT-0046"
+  );
 });

@@ -1,6 +1,8 @@
 "use client";
 
 // Portal shell: session handling, role-based route guards, navigation, real-time feed and page routing.
+import { Devices } from "./pages/devices";
+import { Server } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -28,6 +30,15 @@ type NavItem = { path: string; section: string; title: string; icon: LucideIcon;
 const nav: NavItem[] = [
   { path: "/dashboard", section: "Overview", title: "Dashboard", icon: LayoutDashboard, permission: "dashboard.view", description: "", render: () => <Dashboard /> },
   { path: "/monitoring", section: "Overview", title: "Network monitoring", icon: Activity, permission: "monitoring.view", description: "Live reachability, traffic, and system metrics from Grafana", render: () => <Monitoring /> },
+  {
+  path: "/devices",
+  section: "Overview",
+  title: "Device Inventory",
+  icon: Server,
+  permission: "devices.view",
+  description: "Manage devices and monitor their availability",
+  render: () => <Devices />
+},
   { path: "/alerts", section: "Operations", title: "Alerts", icon: Siren, permission: "alerts.view", description: "Filter monitoring alerts and acknowledge the ones you are handling", render: () => <Alerts /> },
   { path: "/incidents", section: "Operations", title: "Incidents", icon: ShieldAlert, permission: "incidents.view", description: "Track investigation and resolution of infrastructure problems", render: () => <Incidents /> },
   { path: "/sla", section: "Reporting", title: "Uptime and SLA", icon: BarChart3, permission: "sla.view", description: "Availability of each device against its service-level target", render: () => <Sla /> },
@@ -334,12 +345,13 @@ function Login({ light, setLight, enabled, message, accounts, onSignIn }: {
   onSignIn: (email: string, password: string, remember: boolean) => Promise<string | undefined>;
 }) {
   const active = useMemo(() => accounts.filter((item) => item.active), [accounts]);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(
+  () => active.find(item => item.role === "admin")?.email
+    ?? active[0]?.email
+    ?? ""
+);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!email && active[0]) setEmail(active.find((item) => item.role === "admin")?.email ?? active[0].email);
-  }, [active, email]);
+    const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

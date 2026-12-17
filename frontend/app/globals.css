@@ -382,3 +382,39 @@ td .status + small { display: block; }
   .alert-table .row-actions { margin-left: auto; }
   .alert-table tr:hover td { background: transparent; }
 }
+
+/* Collector status colours */
+
+.status.collector-online {
+  color: #22c55e;
+}
+
+.status.collector-delayed {
+  color: #f97316;
+}
+
+.status.collector-offline {
+  color: #ef4444;
+}
+
+:root[data-theme="light"] .status.collector-online {
+  color: #15803d;
+}
+
+:root[data-theme="light"] .status.collector-delayed {
+  color: #c2410c;
+}
+
+:root[data-theme="light"] .status.collector-offline {
+  color: #dc2626;
+}
+
+.device-stat-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .device-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
