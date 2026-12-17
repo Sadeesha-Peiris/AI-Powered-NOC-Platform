@@ -6,6 +6,8 @@ import type { Role } from "./demo";
 export const permissionLabels = {
   "dashboard.view": "View role dashboard",
   "monitoring.view": "View live monitoring and metrics",
+  "devices.view": "View device inventory",
+"devices.manage": "Manage devices and services",
   "alerts.view": "View and filter alerts",
   "alerts.acknowledge": "Acknowledge alerts",
   "incidents.view": "View incidents",
@@ -24,8 +26,25 @@ const all = Object.keys(permissionLabels) as Permission[];
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {
   admin: all,
-  engineer: ["dashboard.view", "monitoring.view", "alerts.view", "alerts.acknowledge", "incidents.view", "incidents.manage", "sla.view"],
-  viewer: ["dashboard.view", "monitoring.view", "sla.view", "reports.view", "reports.export"],
+  engineer: [
+    "dashboard.view",
+    "monitoring.view",
+    "devices.view",
+    "devices.manage",
+    "alerts.view",
+    "alerts.acknowledge",
+    "incidents.view",
+    "incidents.manage",
+    "sla.view"
+  ],
+  viewer: [
+    "dashboard.view",
+    "monitoring.view",
+    "devices.view",
+    "sla.view",
+    "reports.view",
+    "reports.export"
+  ],
 };
 
 export const can = (role: Role | undefined, permission: Permission) => Boolean(role && rolePermissions[role].includes(permission));
