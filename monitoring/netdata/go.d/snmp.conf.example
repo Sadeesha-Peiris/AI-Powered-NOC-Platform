@@ -1,0 +1,10 @@
+jobs:
+  - name: Cisco-C1121X
+    hostname: 192.168.50.1
+    community: '<YOUR_SNMP_COMMUNITY>'
+    update_every: 10
+    options:
+      version: 2
+      port: 161
+      timeout: 5
+      retries: 2
