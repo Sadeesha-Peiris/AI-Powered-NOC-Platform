@@ -24,8 +24,6 @@ Portal, Alerts, Incidents, SLA, Reporting and Additional Monitoring Checks
 
 
 
-The above activities were implemented by Sadeesha before the revised responsibility distribution.
-
 
 
 \## Remaining Work
@@ -66,6 +64,20 @@ The above activities were implemented by Sadeesha before the revised responsibil
 
 Record the date, task ID, actual contributor, modified files, test results and Git commit for each completed task.
 
+## Phase 17 - Reusable monitoring commands
+
+
+
+\- Created reusable TCP, HTTP and HTTPS monitoring commands.
+
+\- Validated Nagios configuration.
+
+\- Successfully tested TCP and HTTP monitoring.
+
+\- HTTPS runtime testing pending.
+
+
+
 ## Development Update – 2026-12-02
 
 
@@ -83,8 +95,6 @@ Record the date, task ID, actual contributor, modified files, test results and G
 \- One PROBLEM and one RECOVERY event successfully stored.
 
 \- Alert Normalizer verification passed.
-
-\- Actual contributor: Sadeesha.
 
 \- Assigned module: Chathushi.
 
