@@ -8,6 +8,11 @@ export const checkTypes = [
 
 export type DeviceType = typeof deviceTypes[number];
 export type CheckType = typeof checkTypes[number];
+export type ConfigSource = "EXTERNAL" | "PORTAL";
+
+export const managedCheckTypes: readonly CheckType[] = [
+  "ICMP", "TCP", "SSH", "HTTP", "HTTPS"
+];
 
 export type MonitoringSettings = {
   check_interval_seconds: number;
@@ -30,6 +35,7 @@ export type DeviceInput = {
 
 export type Device = DeviceInput & MonitoringSettings & {
   id: number;
+  config_source: ConfigSource;
   status: string;
   last_checked_at: string | null;
 };
@@ -43,6 +49,7 @@ export type ServiceInput = {
 export type Service = ServiceInput & ServiceSettings & {
   id: number;
   device_id: number;
+  config_source: ConfigSource;
   status: string;
 };
 
@@ -99,7 +106,10 @@ export const deviceApi = {
   list: () => request<Device[]>("/devices"),
 
   create: (body: DeviceInput) =>
-    request<Device>("/devices", "POST", body),
+    request<Device>("/devices", "POST", {
+      ...body,
+      config_source: "PORTAL",
+    }),
 
   update: (id: number, body: DeviceInput) =>
     request<Device>(`/devices/${id}`, "PUT", body),

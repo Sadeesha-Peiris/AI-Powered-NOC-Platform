@@ -435,11 +435,13 @@ setError("");
           </p>
 
           <p className="muted" style={{ marginTop: 12 }}>
-            This removes the device from the inventory,
-            but does not remove its Nagios configuration.
-            Devices with related monitoring history may
-            not be removable.
-          </p>
+  {deleting.config_source === "PORTAL"
+    ? "This removes the device and its managed monitoring services from Nagios during the next synchronization."
+    : "This removes the device from the inventory only. Its external Nagios configuration will remain."}
+
+  {" "}Devices with related monitoring history may
+  not be removable.
+</p>
 
           {deleteError && (
             <p className="error" role="alert">

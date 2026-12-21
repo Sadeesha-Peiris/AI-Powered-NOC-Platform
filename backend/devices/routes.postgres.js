@@ -55,7 +55,35 @@ function createDeviceRouter(pool) {
             fail(400, 'Invalid port');
         }
     }
+function validateManagedDevice(body) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(
+        body.name.trim()
+    )) {
+        fail(400, 'Invalid Nagios device name');
+    }
 
+    if (isIP(body.ip_address) !== 4) {
+        fail(400, 'Portal provisioning currently requires IPv4');
+    }
+}
+
+function validateManagedService(body) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9 ._\/-]{0,127}$/.test(
+        body.name.trim()
+    )) {
+        fail(400, 'Invalid Nagios service name');
+    }
+
+    if (!['ICMP', 'SSH', 'TCP', 'HTTP', 'HTTPS'].includes(
+        body.check_type
+    )) {
+        fail(400, 'Check type requires manual configuration');
+    }
+
+    if (body.check_type === 'TCP' && body.port == null) {
+        fail(400, 'TCP port is required');
+    }
+}
     const handle = fn => async (req, res, next) => {
         try {
             await fn(req, res);
@@ -131,6 +159,11 @@ router.post('/', handle(async (req, res) => {
     const b = req.body || {};
 
     validateDevice(b);
+const configSource = b.config_source ?? 'EXTERNAL';
+
+if (!['EXTERNAL', 'PORTAL'].includes(configSource)) {
+    fail(400, 'Invalid configuration source');
+}
 
     const client = await pool.connect();
 
@@ -141,18 +174,21 @@ router.post('/', handle(async (req, res) => {
 
         const result = await client.query(`
             INSERT INTO devices
-            (tenant_id, collector_id, name,
-             ip_address, device_type)
-            VALUES ($1, $2, $3, $4, $5)
+(tenant_id, collector_id, name,
+ ip_address, device_type, config_source)
+VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *
         `, [
             req.user.tenantId,
             b.collector_id.trim(),
             b.name.trim(),
             b.ip_address,
-            b.device_type
+b.device_type,
+configSource
         ]);
-
+if (configSource === 'PORTAL') {
+    validateManagedDevice(b);
+}
         await client.query(`
             DELETE FROM onboarding_exclusions
             WHERE tenant_id = $1
@@ -195,7 +231,7 @@ router.put('/:id', handle(async (req, res) => {
         await lockInventory(client, req.user.tenantId);
 
         const previous = await client.query(`
-            SELECT name, collector_id
+            SELECT name, collector_id, config_source
             FROM devices
             WHERE id = $1 AND tenant_id = $2
             FOR UPDATE
@@ -206,7 +242,14 @@ router.put('/:id', handle(async (req, res) => {
         }
 
         const old = previous.rows[0];
+if (old.config_source === 'PORTAL') {
+    validateManagedDevice(b);
+}
 
+if (b.config_source != null &&
+    b.config_source !== old.config_source) {
+    fail(400, 'Configuration source cannot be changed');
+}
         const result = await client.query(`
             UPDATE devices SET
                 collector_id = $1,
@@ -384,7 +427,7 @@ router.post('/:id/services', handle(async (req, res) => {
 	await lockInventory(client, req.user.tenantId);
 
         const device = await client.query(`
-            SELECT id, name, collector_id
+            SELECT id, name, collector_id, config_source
             FROM devices
             WHERE id = $1 AND tenant_id = $2
             FOR UPDATE
@@ -398,17 +441,23 @@ router.post('/:id/services', handle(async (req, res) => {
         }
 
         const host = device.rows[0];
+const configSource = host.config_source;
+
+if (configSource === 'PORTAL') {
+    validateManagedService(b);
+}
 
         const result = await client.query(`
             INSERT INTO services
-            (device_id, name, check_type, port)
-            VALUES ($1, $2, $3, $4)
+(device_id, name, check_type, port, config_source)
+VALUES ($1, $2, $3, $4, $5)
             RETURNING *
         `, [
             host.id,
-            b.name.trim(),
-            b.check_type,
-            b.port ?? null
+b.name.trim(),
+b.check_type,
+b.port ?? null,
+configSource
         ]);
 
         await client.query(`
@@ -458,7 +507,8 @@ router.put('/:id/services/:serviceId',
                 SELECT
                     s.name AS service_name,
                     d.name AS host_name,
-                    d.collector_id
+                    d.collector_id,
+s.config_source
                 FROM services s
                 JOIN devices d ON d.id = s.device_id
                 WHERE s.id = $1
@@ -476,6 +526,14 @@ router.put('/:id/services/:serviceId',
             }
 
             const old = previous.rows[0];
+if (old.config_source === 'PORTAL') {
+    validateManagedService(b);
+}
+
+if (b.config_source != null &&
+    b.config_source !== old.config_source) {
+    fail(400, 'Configuration source cannot be changed');
+}
 
             const result = await client.query(`
                 UPDATE services s SET
