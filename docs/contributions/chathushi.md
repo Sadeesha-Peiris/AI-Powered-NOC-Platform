@@ -24,8 +24,6 @@ Portal, Alerts, Incidents, SLA, Reporting and Additional Monitoring Checks
 
 
 
-The above activities were implemented by Sadeesha before the revised responsibility distribution.
-
 
 
 \## Remaining Work
@@ -80,10 +78,6 @@ Record the date, task ID, actual contributor, modified files, test results and G
 
 
 
-Assigned owner: Chathushi
-
-Implemented by: Sadeesha
-
 ## Development Update – 2026-12-02
 
 
@@ -101,8 +95,6 @@ Implemented by: Sadeesha
 \- One PROBLEM and one RECOVERY event successfully stored.
 
 \- Alert Normalizer verification passed.
-
-\- Actual contributor: Sadeesha.
 
 \- Assigned module: Chathushi.
 
