@@ -66,6 +66,24 @@ The above activities were implemented by Sadeesha before the revised responsibil
 
 Record the date, task ID, actual contributor, modified files, test results and Git commit for each completed task.
 
+## Phase 17 - Reusable monitoring commands
+
+
+
+\- Created reusable TCP, HTTP and HTTPS monitoring commands.
+
+\- Validated Nagios configuration.
+
+\- Successfully tested TCP and HTTP monitoring.
+
+\- HTTPS runtime testing pending.
+
+
+
+Assigned owner: Chathushi
+
+Implemented by: Sadeesha
+
 ## Development Update – 2026-12-02
 
 
