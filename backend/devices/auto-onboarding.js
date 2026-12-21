@@ -182,7 +182,7 @@ if (excluded.rowCount > 0) {
             WHERE tenant_id = $1
               AND collector_id = $2
               AND name = $3
-
+AND config_source = 'EXTERNAL'
             ON CONFLICT (device_id, name)
             DO NOTHING
 

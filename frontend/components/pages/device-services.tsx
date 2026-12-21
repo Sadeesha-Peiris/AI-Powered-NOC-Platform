@@ -352,6 +352,7 @@ setError("");
           service={editing}
           close={() => setFormOpen(false)}
           save={saveService}
+	  managed={device.config_source === "PORTAL"}
         />
       )}
 
@@ -368,11 +369,13 @@ setError("");
           </p>
 
           <p className="muted" style={{ marginTop: 12 }}>
-            This removes the service from the inventory,
-            but does not remove its Nagios configuration.
-            Services with related monitoring history may
-            not be removable.
-          </p>
+  {deleting.config_source === "PORTAL"
+    ? "This removes the service from the inventory and its Nagios configuration during the next synchronization."
+    : "This removes the service from the inventory only. Its external Nagios configuration will remain."}
+
+  {" "}Services with related monitoring history may
+  not be removable.
+</p>
 
           {deleteError && (
             <p className="error" role="alert">

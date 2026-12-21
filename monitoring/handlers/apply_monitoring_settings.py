@@ -7,6 +7,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("settings")
 parser.add_argument("config")
 parser.add_argument("--apply", action="store_true")
+parser.add_argument("--allow-no-match", action="store_true")
 args = parser.parse_args()
 
 settings = json.loads(Path(args.settings).read_text())
@@ -115,7 +116,7 @@ for item in changes:
 
 print("Matched definitions:", len(changes))
 
-if not changes:
+if not changes and not args.allow_no_match:
     raise SystemExit("No matching definitions found")
 
 if args.apply:

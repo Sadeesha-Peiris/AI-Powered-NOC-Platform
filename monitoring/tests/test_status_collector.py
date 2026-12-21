@@ -101,6 +101,11 @@ class StatusCollectorTests(unittest.TestCase):
             parse_status("")
 
     def test_real_status_collection(self):
+        from pathlib import Path
+
+        if not Path("/usr/local/nagios/var/status.dat").is_file():
+            self.skipTest("Requires a running local Nagios installation")
+
         data = collect()
 
         self.assertEqual(data["schemaVersion"], 1)

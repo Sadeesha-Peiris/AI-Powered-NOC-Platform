@@ -28,7 +28,7 @@ function createCollectorSettingsRouter(pool) {
             ];
 
             const devices = await client.query(`
-                SELECT id, name, ip_address, device_type,
+                SELECT id, name, ip_address, device_type, config_source,
                     check_interval_seconds,
                     retry_interval_seconds,
                     max_check_attempts
@@ -42,6 +42,9 @@ function createCollectorSettingsRouter(pool) {
                 SELECT d.name AS host_name,
                     s.name AS service_name,
                     s.check_type,
+		    s.port,
+		    s.config_source,
+		    d.config_source AS host_config_source,
 
                     COALESCE(
                         s.check_interval_seconds,
