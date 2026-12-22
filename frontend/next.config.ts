@@ -4,8 +4,11 @@ const grafana =
   process.env.GRAFANA_INTERNAL_URL ??
   "http://localhost:3001";
 
+const monitoring =
+  process.env.MONITORING_INTERNAL_URL ??
+  "http://127.0.0.1:3003";
+
 const localMonitoring =
-  process.env.NODE_ENV === "development" &&
   process.env.LOCAL_MONITORING_ENABLED === "true";
 
 const nextConfig: NextConfig = {
@@ -24,15 +27,15 @@ const nextConfig: NextConfig = {
       ...(localMonitoring ? [
         {
           source: "/monitoring-api/devices/:path*",
-          destination: "http://127.0.0.1:3003/api/devices/:path*"
+          destination: `${monitoring}/api/devices/:path*`
         },
         {
           source: "/monitoring-api/live/:path*",
-          destination: "http://127.0.0.1:3003/api/live/:path*"
+          destination: `${monitoring}/api/live/:path*`
         },
         {
           source: "/monitoring-api/collectors",
-          destination: "http://127.0.0.1:3003/api/collectors"
+          destination: `${monitoring}/api/collectors`
         }
       ] : [])
     ];
