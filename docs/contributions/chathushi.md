@@ -64,7 +64,7 @@ Portal, Alerts, Incidents, SLA, Reporting and Additional Monitoring Checks
 
 Record the date, task ID, actual contributor, modified files, test results and Git commit for each completed task.
 
-## Phase 17 - Reusable monitoring commands
+Phase 17 - Reusable monitoring commands
 
 
 
@@ -78,7 +78,23 @@ Record the date, task ID, actual contributor, modified files, test results and G
 
 
 
-## Development Update – 2026-12-02
+\## Phase 17 - HTTPS monitoring testing
+
+
+
+\- Created a reusable local HTTPS simulation script.
+
+\- Generated temporary TLS certificates using OpenSSL.
+
+\- Implemented an isolated Python HTTPS test server.
+
+\- Successfully verified encrypted web service monitoring.
+
+\- Added automatic shutdown and test certificate cleanup.
+
+
+
+Development Update – 2026-12-02
 
 
 
