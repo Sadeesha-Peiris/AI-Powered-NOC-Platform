@@ -1,4 +1,8 @@
 const {
+    createDeviceMetricsRouter
+} = require('./metrics-routes');
+
+const {
     startCollectorHealthWatcher
 } = require('./collector-health-watcher');
 
@@ -76,6 +80,15 @@ app.get('/api/health', async (req, res) => {
         });
     }
 });
+
+app.use(
+    '/api/devices',
+    createDeviceMetricsRouter(pool)
+);
+
+app.use('/api/devices', createSettingsRouter(pool));
+
+app.use('/api/devices', createDeviceRouter(pool));
 
 app.use('/api/devices', createSettingsRouter(pool));
 
