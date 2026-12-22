@@ -1,6 +1,7 @@
 - targets:
     - "192.168.56.101:19999"
   labels:
+    tenant_id: "1"
     device: localhost
     collector_id: nocserver
     environment: lab
