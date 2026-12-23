@@ -127,6 +127,7 @@ export function readSession(): Session | null {
     const parsed = JSON.parse(saved) as Session;
     if (!parsed?.user || typeof parsed.user.id !== "string" || !roleSet.has(parsed.user.role) || typeof parsed.accessToken !== "string" ||
       typeof parsed.remember !== "boolean" || !Number.isFinite(parsed.accessExpiresAt) || !Number.isFinite(parsed.refreshExpiresAt)) return null;
+    if (demoMode !== parsed.accessToken.startsWith("demo.")) return null;
     return parsed;
   } catch {
     return null;

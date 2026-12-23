@@ -54,7 +54,7 @@ export function CollectorStatus({
                   </td>
 
                   <td>
-                    {collector.heartbeat_age_seconds} sec ago
+                    {collector.heartbeat_age_seconds == null ? "Not yet connected" : `${collector.heartbeat_age_seconds} sec ago`}
                   </td>
                 </tr>
               ))}

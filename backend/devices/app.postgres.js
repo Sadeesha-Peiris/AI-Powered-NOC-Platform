@@ -36,6 +36,26 @@ const {
     createSettingsRouter
 } = require('./settings-routes');
 
+const {
+    ensurePortalAuthSchema,
+    createPortalAuthRouter,
+    authenticatePortalManager
+} = require('./portal-auth');
+
+const {
+    ensureCollectorRegistry
+} = require('./collector-registry');
+
+const {
+    createCollectorManagementRouter
+} = require('./collector-management-routes');
+
+const {
+    ensurePerformanceSchema,
+    createDevicePerformanceRouter,
+    createPerformanceTargetsRouter
+} = require('./performance-sources');
+
 const app = express();
 
 const httpServer = createServer(app);
@@ -47,6 +67,21 @@ startCollectorHealthWatcher(pool, io);
 
 app.use(express.json({ limit: '32kb' }));
 
+app.use('/api/auth', createPortalAuthRouter(pool));
+
+app.use(
+    '/api/collectors/manage',
+    createCollectorManagementRouter(
+        pool,
+        authenticatePortalManager(pool)
+    )
+);
+
+app.use(
+    '/api/devices',
+    createDevicePerformanceRouter(pool, authenticatePortalManager(pool))
+);
+
 // Temporary development authentication
 app.use((req, res, next) => {
     req.user = {
@@ -57,6 +92,8 @@ app.use((req, res, next) => {
 
     next();
 });
+
+app.use('/api/performance/targets', createPerformanceTargetsRouter(pool));
 
 app.use('/api/live', createLiveStatusRouter(pool));
 
@@ -103,9 +140,21 @@ app.use('/api/alerts', (req, res, next) => {
     next();
 }, createAlertRouter(pool));
 
+async function start() {
+    await ensurePortalAuthSchema(pool);
+    await ensureCollectorRegistry(pool);
+    await ensurePerformanceSchema(pool);
+
 httpServer.listen(3003, process.env.APP_BIND_HOST || '127.0.0.1', () => {
     console.log('PostgreSQL backend running');
     console.log('Device API: /api/devices');
     console.log('Alert API: /api/alerts/ingest');
     console.log('http://127.0.0.1:3003');
+});
+
+}
+
+start().catch(error => {
+    console.error(error.message);
+    process.exit(1);
 });

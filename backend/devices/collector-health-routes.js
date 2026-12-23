@@ -30,6 +30,9 @@ function createCollectorHealthRouter(pool) {
                 )
                 SELECT
                     c.collector_id,
+                    COALESCE(r.display_name, c.collector_id) AS display_name,
+                    COALESCE(r.location, '') AS location,
+                    COALESCE(r.enabled, FALSE) AS enabled,
                     h.last_seen_at,
                     h.last_collected_at,
 
@@ -51,8 +54,10 @@ function createCollectorHealthRouter(pool) {
                         AS heartbeat_age_seconds,
 
                     CASE
+                        WHEN r.enabled = FALSE
+                            THEN 'DISABLED'
                         WHEN h.last_seen_at IS NULL
-                            THEN 'UNKNOWN'
+                            THEN 'PENDING'
 
                         WHEN NOW() - h.last_seen_at
                             <= INTERVAL '30 seconds'
@@ -71,6 +76,11 @@ function createCollectorHealthRouter(pool) {
                     ON h.collector_id = c.collector_id
                     AND h.tenant_id = $1
 
+                LEFT JOIN collector_registry r
+                    ON r.collector_id = c.collector_id
+                    AND r.tenant_id = $1
+
+                WHERE r.enabled IS DISTINCT FROM FALSE
                 ORDER BY c.collector_id
             `, [tenantId]);
 

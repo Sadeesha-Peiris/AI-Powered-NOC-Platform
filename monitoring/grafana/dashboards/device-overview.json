@@ -365,7 +365,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "rate(ifHCInOctets{device=\"$device\"}[$__rate_interval]) * 8 > 0",
+          "expr": "max by (ifName) (interface:in_bps:rate5m{device=\"$device\"})",
           "refId": "A",
           "legendFormat": "{{ifName}} in"
         },
@@ -374,7 +374,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "rate(ifHCOutOctets{device=\"$device\"}[$__rate_interval]) * 8 > 0",
+          "expr": "max by (ifName) (interface:out_bps:rate5m{device=\"$device\"})",
           "refId": "B",
           "legendFormat": "{{ifName}} out"
         }
@@ -514,7 +514,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (ifName) (rate(ifInErrors{device=\"$device\"}[$__rate_interval]) + rate(ifOutErrors{device=\"$device\"}[$__rate_interval]))",
+          "expr": "sum by (ifName) (interface:errors:rate5m{device=\"$device\"})",
           "refId": "A",
           "legendFormat": "{{ifName}} errors"
         },
@@ -523,7 +523,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (ifName) (rate(ifInDiscards{device=\"$device\"}[$__rate_interval]) + rate(ifOutDiscards{device=\"$device\"}[$__rate_interval]))",
+          "expr": "sum by (ifName) (interface:discards:rate5m{device=\"$device\"})",
           "refId": "B",
           "legendFormat": "{{ifName}} discards"
         }
@@ -595,6 +595,24 @@
           "expr": "up{job=\"snmp\",device=\"$device\"}",
           "refId": "B",
           "legendFormat": "SNMP polling"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"netdata\",device=\"$device\"}",
+          "refId": "C",
+          "legendFormat": "Netdata"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"node\",device=\"$device\"}",
+          "refId": "D",
+          "legendFormat": "Node Exporter"
         }
       ],
       "fieldConfig": {
@@ -672,7 +690,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (ifName, ifAlias) (ifOperStatus{device=\"$device\"})",
+          "expr": "max by (ifName, ifAlias) (interface:oper_status{device=\"$device\"})",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -684,7 +702,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (ifName, ifAlias) (ifHighSpeed{device=\"$device\"})",
+          "expr": "max by (ifName, ifAlias) (interface:speed_mbps{device=\"$device\"})",
           "refId": "B",
           "legendFormat": "__auto",
           "instant": true,
@@ -696,7 +714,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (ifName, ifAlias) (rate(ifHCInOctets{device=\"$device\"}[5m]) * 8)",
+          "expr": "max by (ifName, ifAlias) (interface:in_bps:rate5m{device=\"$device\"})",
           "refId": "C",
           "legendFormat": "__auto",
           "instant": true,
@@ -708,7 +726,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (ifName, ifAlias) (rate(ifHCOutOctets{device=\"$device\"}[5m]) * 8)",
+          "expr": "max by (ifName, ifAlias) (interface:out_bps:rate5m{device=\"$device\"})",
           "refId": "D",
           "legendFormat": "__auto",
           "instant": true,
@@ -720,7 +738,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (ifName, ifAlias) (rate(ifInErrors{device=\"$device\"}[5m]) + rate(ifOutErrors{device=\"$device\"}[5m]))",
+          "expr": "max by (ifName, ifAlias) (interface:errors:rate5m{device=\"$device\"})",
           "refId": "E",
           "legendFormat": "__auto",
           "instant": true,

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
-const views = ["login", "dashboard", "monitoring", "devices", "alerts", "incidents", "sla", "reports", "users", "tenant-settings", "notifications", "notification-log"];
+const views = ["login", "dashboard", "monitoring", "devices", "alerts", "incidents", "sla", "reports", "users", "collectors", "tenant-settings", "notifications", "notification-log"];
 
 export const dynamicParams = false;
 

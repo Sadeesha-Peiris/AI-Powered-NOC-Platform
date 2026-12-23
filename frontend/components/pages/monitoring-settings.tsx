@@ -8,6 +8,8 @@ import {
   type ServiceSettings,
 } from "../../lib/devices";
 import { Button, Modal } from "../ui";
+import { demoMode } from "../../lib/auth";
+import { PerformanceSettingsForm } from "./performance-settings";
 
 const fields = [
   {
@@ -57,6 +59,7 @@ export function MonitoringSettingsForm({
       initial.max_check_attempts?.toString() ?? "",
   });
 
+  const [showPerformance, setShowPerformance] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -114,6 +117,16 @@ export function MonitoringSettingsForm({
     }
   }
 
+  if (!service && showPerformance) {
+    return (
+      <PerformanceSettingsForm
+        device={device}
+        back={() => setShowPerformance(false)}
+        close={close}
+      />
+    );
+  }
+
   return (
     <Modal
       title="Monitoring settings"
@@ -126,6 +139,14 @@ export function MonitoringSettingsForm({
           <strong>{device.name}</strong>
           {service && ` / ${service.name}`}
         </p>
+
+        {!service && !demoMode && (
+          <button type="button" className="button secondary"
+            disabled={busy}
+            onClick={() => setShowPerformance(true)}>
+            Performance sources
+          </button>
+        )}
 
         {fields.map(field => (
           <label key={field.key}>

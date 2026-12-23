@@ -1,0 +1,153 @@
+groups:
+  - name: unified_interfaces
+    rules:
+      - record: interface:in_bps:rate5m:source
+        labels:
+          source: snmp
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (rate(ifHCInOctets{job="snmp"}[5m]) * 8)
+          and on(device) (up{job="snmp"} == 1)
+      - record: interface:in_bps:rate5m:source
+        labels:
+          source: netdata
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((abs(avg_over_time(netdata_net_net_kilobits_persec_average{job="netdata",dimension="received",interface_type="real"}[5m])) * 1000), "ifName", "$1", "family", "(.+)"))
+          and on(device) (up{job="netdata"} == 1)
+      - record: interface:in_bps:rate5m:source
+        labels:
+          source: node
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((rate(node_network_receive_bytes_total{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}[5m]) * 8), "ifName", "$1", "exported_device", "(.+)"))
+          and on(device) (up{job="node"} == 1)
+      - record: interface:in_bps:rate5m
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (
+            interface:in_bps:rate5m:source{source="snmp"}
+            or (interface:in_bps:rate5m:source{source="netdata"} unless on(device) interface:in_bps:rate5m:source{source="snmp"})
+            or (interface:in_bps:rate5m:source{source="node"} unless on(device) interface:in_bps:rate5m:source{source="snmp"} unless on(device) interface:in_bps:rate5m:source{source="netdata"})
+          )
+      - record: interface:out_bps:rate5m:source
+        labels:
+          source: snmp
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (rate(ifHCOutOctets{job="snmp"}[5m]) * 8)
+          and on(device) (up{job="snmp"} == 1)
+      - record: interface:out_bps:rate5m:source
+        labels:
+          source: netdata
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((abs(avg_over_time(netdata_net_net_kilobits_persec_average{job="netdata",dimension="sent",interface_type="real"}[5m])) * 1000), "ifName", "$1", "family", "(.+)"))
+          and on(device) (up{job="netdata"} == 1)
+      - record: interface:out_bps:rate5m:source
+        labels:
+          source: node
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((rate(node_network_transmit_bytes_total{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}[5m]) * 8), "ifName", "$1", "exported_device", "(.+)"))
+          and on(device) (up{job="node"} == 1)
+      - record: interface:out_bps:rate5m
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (
+            interface:out_bps:rate5m:source{source="snmp"}
+            or (interface:out_bps:rate5m:source{source="netdata"} unless on(device) interface:out_bps:rate5m:source{source="snmp"})
+            or (interface:out_bps:rate5m:source{source="node"} unless on(device) interface:out_bps:rate5m:source{source="snmp"} unless on(device) interface:out_bps:rate5m:source{source="netdata"})
+          )
+      - record: interface:errors:rate5m:source
+        labels:
+          source: snmp
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (rate(ifInErrors{job="snmp"}[5m]) + rate(ifOutErrors{job="snmp"}[5m]))
+          and on(device) (up{job="snmp"} == 1)
+      - record: interface:errors:rate5m:source
+        labels:
+          source: netdata
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((abs(avg_over_time(netdata_net_errors_errors_persec_average{job="netdata",interface_type="real"}[5m]))), "ifName", "$1", "family", "(.+)"))
+          and on(device) (up{job="netdata"} == 1)
+      - record: interface:errors:rate5m:source
+        labels:
+          source: node
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((rate(node_network_receive_errs_total{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}[5m]) + rate(node_network_transmit_errs_total{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}[5m])), "ifName", "$1", "exported_device", "(.+)"))
+          and on(device) (up{job="node"} == 1)
+      - record: interface:errors:rate5m
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (
+            interface:errors:rate5m:source{source="snmp"}
+            or (interface:errors:rate5m:source{source="netdata"} unless on(device) interface:errors:rate5m:source{source="snmp"})
+            or (interface:errors:rate5m:source{source="node"} unless on(device) interface:errors:rate5m:source{source="snmp"} unless on(device) interface:errors:rate5m:source{source="netdata"})
+          )
+      - record: interface:discards:rate5m:source
+        labels:
+          source: snmp
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (rate(ifInDiscards{job="snmp"}[5m]) + rate(ifOutDiscards{job="snmp"}[5m]))
+          and on(device) (up{job="snmp"} == 1)
+      - record: interface:discards:rate5m:source
+        labels:
+          source: netdata
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((abs(avg_over_time(netdata_net_drops_drops_persec_average{job="netdata",interface_type="real"}[5m]))), "ifName", "$1", "family", "(.+)"))
+          and on(device) (up{job="netdata"} == 1)
+      - record: interface:discards:rate5m:source
+        labels:
+          source: node
+        expr: >-
+          sum by (device, site, kind, ip, ifName, ifAlias) (label_replace((rate(node_network_receive_drop_total{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}[5m]) + rate(node_network_transmit_drop_total{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}[5m])), "ifName", "$1", "exported_device", "(.+)"))
+          and on(device) (up{job="node"} == 1)
+      - record: interface:discards:rate5m
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (
+            interface:discards:rate5m:source{source="snmp"}
+            or (interface:discards:rate5m:source{source="netdata"} unless on(device) interface:discards:rate5m:source{source="snmp"})
+            or (interface:discards:rate5m:source{source="node"} unless on(device) interface:discards:rate5m:source{source="snmp"} unless on(device) interface:discards:rate5m:source{source="netdata"})
+          )
+      - record: interface:speed_mbps:source
+        labels:
+          source: snmp
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (ifHighSpeed{job="snmp"})
+          and on(device) (up{job="snmp"} == 1)
+      - record: interface:speed_mbps:source
+        labels:
+          source: netdata
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (label_replace((netdata_net_speed_kilobits_persec_average{job="netdata",interface_type="real"} / 1000), "ifName", "$1", "family", "(.+)"))
+          and on(device) (up{job="netdata"} == 1)
+      - record: interface:speed_mbps:source
+        labels:
+          source: node
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (label_replace((node_network_speed_bytes{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"} * 8 / 1000000), "ifName", "$1", "exported_device", "(.+)"))
+          and on(device) (up{job="node"} == 1)
+      - record: interface:speed_mbps
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (
+            interface:speed_mbps:source{source="snmp"}
+            or (interface:speed_mbps:source{source="netdata"} unless on(device) interface:speed_mbps:source{source="snmp"})
+            or (interface:speed_mbps:source{source="node"} unless on(device) interface:speed_mbps:source{source="snmp"} unless on(device) interface:speed_mbps:source{source="netdata"})
+          )
+      - record: interface:oper_status:source
+        labels:
+          source: snmp
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (ifOperStatus{job="snmp"})
+          and on(device) (up{job="snmp"} == 1)
+      - record: interface:oper_status:source
+        labels:
+          source: netdata
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (label_replace((2 - round(netdata_net_carrier_state_average{job="netdata",dimension="up",interface_type="real"})), "ifName", "$1", "family", "(.+)"))
+          and on(device) (up{job="netdata"} == 1)
+      - record: interface:oper_status:source
+        labels:
+          source: node
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (label_replace((2 - node_network_up{job="node",exported_device!="",exported_device!~"lo|veth.*|docker.*|br-.*"}), "ifName", "$1", "exported_device", "(.+)"))
+          and on(device) (up{job="node"} == 1)
+      - record: interface:oper_status
+        expr: >-
+          max by (device, site, kind, ip, ifName, ifAlias) (
+            interface:oper_status:source{source="snmp"}
+            or (interface:oper_status:source{source="netdata"} unless on(device) interface:oper_status:source{source="snmp"})
+            or (interface:oper_status:source{source="node"} unless on(device) interface:oper_status:source{source="snmp"} unless on(device) interface:oper_status:source{source="netdata"})
+          )

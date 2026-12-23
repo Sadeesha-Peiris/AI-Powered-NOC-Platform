@@ -126,6 +126,10 @@ dashboard = {
     ]
 }
 
+from dashboard_query_overrides import apply_query_overrides
+
+dashboard = apply_query_overrides("netdata-performance", dashboard)
+
 output = (
     Path(__file__).parent /
     "dashboards/netdata-performance.json"
