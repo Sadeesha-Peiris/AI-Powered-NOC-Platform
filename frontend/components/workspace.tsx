@@ -2,7 +2,8 @@
 
 // Portal shell: session handling, role-based route guards, navigation, real-time feed and page routing.
 import { Devices } from "./pages/devices";
-import { Server } from "lucide-react";
+import { Server, RadioTower } from "lucide-react";
+import { Collectors } from "./pages/collectors";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -44,6 +45,7 @@ const nav: NavItem[] = [
   { path: "/sla", section: "Reporting", title: "Uptime and SLA", icon: BarChart3, permission: "sla.view", description: "Availability of each device against its service-level target", render: () => <Sla /> },
   { path: "/reports", section: "Reporting", title: "Reports", icon: FileText, permission: "reports.view", description: "Generate and download availability, incident, and alert reports", render: () => <Reports /> },
   { path: "/users", section: "Administration", title: "Users and roles", icon: Users, permission: "users.manage", description: "Create accounts, assign roles, and manage access", render: () => <Accounts /> },
+  { path: "/collectors", section: "Administration", title: "Collectors", icon: RadioTower, permission: "collectors.manage", description: "Register and manage monitoring collectors", render: () => <Collectors /> },
   { path: "/tenant-settings", section: "Administration", title: "Tenant settings", icon: Building2, permission: "tenant.manage", description: "Set the tenant name, admin contact, and time zone", render: () => <TenantSettings /> },
   { path: "/notifications", section: "Administration", title: "Notification settings", icon: Bell, permission: "notifications.manage", description: "Set up email delivery for critical alerts", render: () => <NotificationSettings /> },
   { path: "/notification-log", section: "Administration", title: "Notification log", icon: ClipboardList, permission: "notifications.manage", description: "See which alert emails were sent or failed", render: () => <NotificationLog /> },

@@ -54,6 +54,7 @@ services:
         MONITORING_INTERNAL_URL: http://backend:3003
         NEXT_PUBLIC_MONITORING_MODE: test
         NEXT_PUBLIC_MONITORING_URL: http://127.0.0.1:${BACKEND_PORT:-3003}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"

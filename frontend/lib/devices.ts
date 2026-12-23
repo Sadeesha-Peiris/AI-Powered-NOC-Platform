@@ -67,9 +67,12 @@ export type LiveStatus = {
 
 export type Collector = {
   collector_id: string;
-  status: "ONLINE" | "DELAYED" | "OFFLINE";
-  heartbeat_age_seconds: number;
-  last_seen_at: string;
+  status: "ONLINE" | "DELAYED" | "OFFLINE" | "PENDING" | "DISABLED";
+  display_name?: string;
+  location?: string;
+  enabled?: boolean;
+  heartbeat_age_seconds: number | null;
+  last_seen_at: string | null;
   host_count: number;
   service_count: number;
   matched_host_count: number;

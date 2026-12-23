@@ -15,11 +15,68 @@ groups:
   - name: traffic
     rules:
       - record: device:if_in_bps:rate5m
-        expr: sum by (device, site, kind, ip) (rate(ifHCInOctets{job="snmp"}[5m])) * 8
+        expr: >-
+          (
+            sum by (device, site, kind, ip)
+              (rate(ifHCInOctets{job="snmp"}[5m])) * 8
+            and on(device) (up{job="snmp"} == 1)
+          )
+          or on(device)
+          (
+            sum by (device, site, kind, ip)
+              (abs(avg_over_time(netdata_net_net_kilobits_persec_average{job="netdata",dimension="received",interface_type="real"}[5m]))) * 1000
+            and on(device) (up{job="netdata"} == 1)
+          )
+          or on(device)
+          (
+            sum by (device, site, kind, ip)
+              (rate(node_network_receive_bytes_total{job="node",exported_device!="lo",exported_device!=""}[5m])) * 8
+            and on(device) (up{job="node"} == 1)
+          )
+
       - record: device:if_out_bps:rate5m
-        expr: sum by (device, site, kind, ip) (rate(ifHCOutOctets{job="snmp"}[5m])) * 8
+        expr: >-
+          (
+            sum by (device, site, kind, ip)
+              (rate(ifHCOutOctets{job="snmp"}[5m])) * 8
+            and on(device) (up{job="snmp"} == 1)
+          )
+          or on(device)
+          (
+            sum by (device, site, kind, ip)
+              (abs(avg_over_time(netdata_net_net_kilobits_persec_average{job="netdata",dimension="sent",interface_type="real"}[5m]))) * 1000
+            and on(device) (up{job="netdata"} == 1)
+          )
+          or on(device)
+          (
+            sum by (device, site, kind, ip)
+              (rate(node_network_transmit_bytes_total{job="node",exported_device!="lo",exported_device!=""}[5m])) * 8
+            and on(device) (up{job="node"} == 1)
+          )
+
       - record: device:if_errors:rate5m
-        expr: sum by (device, site, kind, ip) (rate(ifInErrors{job="snmp"}[5m]) + rate(ifOutErrors{job="snmp"}[5m]))
+        expr: >-
+          (
+            (
+              sum by (device, site, kind, ip)
+                (rate(ifInErrors{job="snmp"}[5m]))
+              +
+              sum by (device, site, kind, ip)
+                (rate(ifOutErrors{job="snmp"}[5m]))
+            )
+            and on(device) (up{job="snmp"} == 1)
+          )
+          or on(device)
+          (
+            (
+              sum by (device, site, kind, ip)
+                (rate(node_network_receive_errs_total{job="node",exported_device!="lo",exported_device!=""}[5m]))
+              +
+              sum by (device, site, kind, ip)
+                (rate(node_network_transmit_errs_total{job="node",exported_device!="lo",exported_device!=""}[5m]))
+            )
+            and on(device) (up{job="node"} == 1)
+          )
 
   - name: servers
     rules:

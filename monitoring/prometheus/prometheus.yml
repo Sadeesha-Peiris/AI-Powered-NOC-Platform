@@ -17,6 +17,7 @@ scrape_configs:
       auth: [public_v2]
     file_sd_configs:
       - files: [/etc/prometheus/targets/snmp-devices.yml]
+        refresh_interval: 15s
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -32,6 +33,7 @@ scrape_configs:
       module: [icmp]
     file_sd_configs:
       - files: [/etc/prometheus/targets/ping.yml]
+        refresh_interval: 15s
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -44,6 +46,7 @@ scrape_configs:
   - job_name: node
     file_sd_configs:
       - files: [/etc/prometheus/targets/servers.yml]
+        refresh_interval: 15s
     relabel_configs:
       - source_labels: [device]
         target_label: instance
@@ -61,3 +64,4 @@ scrape_configs:
     file_sd_configs:
       - files:
           - /etc/prometheus/targets/netdata.yml
+        refresh_interval: 15s

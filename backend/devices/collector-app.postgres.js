@@ -1,7 +1,11 @@
 const express = require('express');
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
+const {
+    ensureCollectorRegistry,
+    bootstrapLegacyCollector,
+    authenticateCollector
+} = require('./collector-registry');
 
 const { pool } = require('./postgres');
 
@@ -30,29 +34,10 @@ const app = express();
 
 app.disable('x-powered-by');
 
-app.use(['/api/alerts', '/api/collector'], (req, res, next) => {
-
-    const supplied = Buffer.from(
-        req.get('X-Collector-Key') || ''
-    );
-
-    const expected = Buffer.from(apiKey);
-
-    if (supplied.length !== expected.length ||
-        !crypto.timingSafeEqual(supplied, expected)) {
-
-        return res.status(401).json({
-            error: 'Invalid collector authentication'
-        });
-    }
-
-    req.collector = {
-        tenantId: 1,
-        collectorId: 'nocserver'
-    };
-
-    next();
-});
+app.use(
+    ['/api/alerts', '/api/collector'],
+    authenticateCollector(pool)
+);
 
 app.use(
     '/api/collector',
@@ -69,6 +54,8 @@ app.use('/api/collector', createStatusRouter(pool));
 async function start() {
 
     await pool.query('SELECT 1');
+    await ensureCollectorRegistry(pool);
+    await bootstrapLegacyCollector(pool, apiKey);
 
     app.listen(3002, process.env.COLLECTOR_BIND_HOST || '192.168.56.1', () => {
         console.log('PostgreSQL Collector API running');

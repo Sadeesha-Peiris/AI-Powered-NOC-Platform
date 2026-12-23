@@ -1,0 +1,355 @@
+{
+  "network-overview": {
+    "panels": {
+      "4": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(device:if_in_bps:rate5m{device=~\"$device\"}) + sum(device:if_out_bps:rate5m{device=~\"$device\"})",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "6": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device) (device:if_in_bps:rate5m{device=~\"$device\"})",
+          "refId": "A",
+          "legendFormat": "{{device}} in"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device) (device:if_out_bps:rate5m{device=~\"$device\"})",
+          "refId": "B",
+          "legendFormat": "{{device}} out"
+        }
+      ],
+      "8": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (device) (interface:errors:rate5m{device=~\"$device\"})",
+          "refId": "A",
+          "legendFormat": "{{device}} errors"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (device) (interface:discards:rate5m{device=~\"$device\"})",
+          "refId": "B",
+          "legendFormat": "{{device}} discards"
+        }
+      ],
+      "10": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device, ifName, ifAlias) (interface:oper_status{device=~\"$device\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device, ifName, ifAlias) (interface:speed_mbps{device=~\"$device\"})",
+          "refId": "B",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device, ifName, ifAlias) (interface:in_bps:rate5m{device=~\"$device\"})",
+          "refId": "C",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device, ifName, ifAlias) (interface:out_bps:rate5m{device=~\"$device\"})",
+          "refId": "D",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (device, ifName, ifAlias) (interface:errors:rate5m{device=~\"$device\"})",
+          "refId": "E",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    }
+  },
+  "device-overview": {
+    "panels": {
+      "5": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName) (interface:in_bps:rate5m{device=\"$device\"})",
+          "refId": "A",
+          "legendFormat": "{{ifName}} in"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName) (interface:out_bps:rate5m{device=\"$device\"})",
+          "refId": "B",
+          "legendFormat": "{{ifName}} out"
+        }
+      ],
+      "7": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (ifName) (interface:errors:rate5m{device=\"$device\"})",
+          "refId": "A",
+          "legendFormat": "{{ifName}} errors"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (ifName) (interface:discards:rate5m{device=\"$device\"})",
+          "refId": "B",
+          "legendFormat": "{{ifName}} discards"
+        }
+      ],
+      "8": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "probe_success{job=\"ping\",device=\"$device\"}",
+          "refId": "A",
+          "legendFormat": "Ping"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"snmp\",device=\"$device\"}",
+          "refId": "B",
+          "legendFormat": "SNMP polling"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"netdata\",device=\"$device\"}",
+          "refId": "C",
+          "legendFormat": "Netdata"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"node\",device=\"$device\"}",
+          "refId": "D",
+          "legendFormat": "Node Exporter"
+        }
+      ],
+      "9": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName, ifAlias) (interface:oper_status{device=\"$device\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName, ifAlias) (interface:speed_mbps{device=\"$device\"})",
+          "refId": "B",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName, ifAlias) (interface:in_bps:rate5m{device=\"$device\"})",
+          "refId": "C",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName, ifAlias) (interface:out_bps:rate5m{device=\"$device\"})",
+          "refId": "D",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (ifName, ifAlias) (interface:errors:rate5m{device=\"$device\"})",
+          "refId": "E",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ]
+    }
+  },
+  "netdata-performance": {
+    "panels": {
+      "1": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  max by (device) (100 - netdata_system_cpu_percentage_average{job=\"netdata\",device=~\"${device:regex}\",dimension=\"idle\"})\n  and on(device) (up{job=\"netdata\"} == 1)\n)\nor on(device)\n(\n  100 * (1 - avg by (device) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\",device=~\"${device:regex}\"}[5m])))\n  and on(device) (up{job=\"node\"} == 1)\n)",
+          "legendFormat": "",
+          "instant": true
+        }
+      ],
+      "2": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  100 * max by (device) (netdata_system_ram_MiB_average{job=\"netdata\",device=~\"${device:regex}\",dimension=\"used\"})\n  / sum by (device) (max by (device, dimension) (netdata_system_ram_MiB_average{job=\"netdata\",device=~\"${device:regex}\"}))\n  and on(device) (up{job=\"netdata\"} == 1)\n)\nor on(device)\n(\n  max by (device) (\n    100 * (1 - (node_memory_MemFree_bytes{job=\"node\",device=~\"${device:regex}\"} + node_memory_Cached_bytes{job=\"node\",device=~\"${device:regex}\"} + node_memory_Buffers_bytes{job=\"node\",device=~\"${device:regex}\"}) / node_memory_MemTotal_bytes{job=\"node\",device=~\"${device:regex}\"})\n  )\n  and on(device) (up{job=\"node\"} == 1)\n)",
+          "legendFormat": "",
+          "instant": true
+        }
+      ],
+      "3": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  max by (device) (netdata_system_uptime_seconds_average{job=\"netdata\",device=~\"${device:regex}\"})\n  and on(device) (up{job=\"netdata\"} == 1)\n)\nor on(device)\n(\n  time() - max by (device) (node_boot_time_seconds{job=\"node\",device=~\"${device:regex}\"})\n  and on(device) (up{job=\"node\"} == 1)\n)",
+          "legendFormat": "",
+          "instant": true
+        }
+      ],
+      "4": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  max by (device) (100 - netdata_system_cpu_percentage_average{job=\"netdata\",device=~\"${device:regex}\",dimension=\"idle\"})\n  and on(device) (up{job=\"netdata\"} == 1)\n)\nor on(device)\n(\n  100 * (1 - avg by (device) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\",device=~\"${device:regex}\"}[5m])))\n  and on(device) (up{job=\"node\"} == 1)\n)",
+          "legendFormat": "CPU utilization",
+          "instant": false
+        }
+      ],
+      "5": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  max by (device, dimension) (netdata_system_ram_MiB_average{job=\"netdata\",device=~\"${device:regex}\"})\n  and on(device) (up{job=\"netdata\"} == 1)\n)\nor on(device, dimension)\n(\n  (\n    label_replace(max by (device) (node_memory_MemFree_bytes{job=\"node\",device=~\"${device:regex}\"}) / 1048576, \"dimension\", \"free\", \"device\", \".+\")\n    or label_replace(max by (device) (node_memory_Cached_bytes{job=\"node\",device=~\"${device:regex}\"}) / 1048576, \"dimension\", \"cached\", \"device\", \".+\")\n    or label_replace(max by (device) (node_memory_Buffers_bytes{job=\"node\",device=~\"${device:regex}\"}) / 1048576, \"dimension\", \"buffers\", \"device\", \".+\")\n    or label_replace(max by (device) (\n      clamp_min(node_memory_MemTotal_bytes{job=\"node\",device=~\"${device:regex}\"} - node_memory_MemFree_bytes{job=\"node\",device=~\"${device:regex}\"} - node_memory_Cached_bytes{job=\"node\",device=~\"${device:regex}\"} - node_memory_Buffers_bytes{job=\"node\",device=~\"${device:regex}\"}, 0)\n    ) / 1048576, \"dimension\", \"used\", \"device\", \".+\")\n  )\n  and on(device) (up{job=\"node\"} == 1)\n)",
+          "legendFormat": "{{dimension}}",
+          "instant": false
+        }
+      ],
+      "6": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  max by (device, dimension) (abs(netdata_system_io_KiB_persec_average{job=\"netdata\",device=~\"${device:regex}\"}))\n  and on(device) (up{job=\"netdata\"} == 1)\n)\nor on(device, dimension)\n(\n  (\n    label_replace(sum by (device) (rate(node_disk_read_bytes_total{job=\"node\",device=~\"${device:regex}\",exported_device!~\"loop.*|ram.*|sr.*|dm-.*|zram.*\"}[5m])) / 1024, \"dimension\", \"reads\", \"device\", \".+\")\n    or label_replace(sum by (device) (rate(node_disk_written_bytes_total{job=\"node\",device=~\"${device:regex}\",exported_device!~\"loop.*|ram.*|sr.*|dm-.*|zram.*\"}[5m])) / 1024, \"dimension\", \"writes\", \"device\", \".+\")\n  )\n  and on(device) (up{job=\"node\"} == 1)\n)",
+          "legendFormat": "{{dimension}}",
+          "instant": false
+        }
+      ],
+      "7": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(\n  label_replace(max by (device) (device:if_in_bps:rate5m{device=~\"${device:regex}\"}) / 1000, \"dimension\", \"received\", \"device\", \".+\")\n  or label_replace(max by (device) (device:if_out_bps:rate5m{device=~\"${device:regex}\"}) / 1000, \"dimension\", \"sent\", \"device\", \".+\")\n)\nor on(device, dimension)\n(\n  max by (device, dimension) (abs(netdata_system_net_kilobits_persec_average{job=\"netdata\",device=~\"${device:regex}\"}))\n  and on(device) (up{job=\"netdata\"} == 1)\n)",
+          "legendFormat": "{{dimension}}",
+          "instant": false
+        }
+      ]
+    },
+    "device_variable": {
+      "query": "label_values(up{job=~\"netdata|node\"}, device)",
+      "refresh": 1
+    }
+  }
+}

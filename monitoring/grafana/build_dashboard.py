@@ -349,11 +349,14 @@ trends_panels = [
 trends = dashboard("innovera-trends", "Historical trends", "Innovera NOC: availability, traffic and latency over days and weeks",
                    ["trends", "sla"], trends_panels, variable(PING_DEVICES, True), time_from="now-7d", refresh="1m")
 
+from dashboard_query_overrides import apply_query_overrides
+
 # ---------------------------------------------------------------- write
 
 out_dir = Path(__file__).resolve().parent / "dashboards"
 for name, board in [("network-overview", network), ("device-overview", device),
                     ("system-overview", system), ("historical-trends", trends)]:
+    board = apply_query_overrides(name, board)
     out = out_dir / f"{name}.json"
     out.write_text(json.dumps(board, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {out}")
