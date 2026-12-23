@@ -70,7 +70,7 @@ async function start() {
 
     await pool.query('SELECT 1');
 
-    app.listen(3002, '192.168.56.1', () => {
+    app.listen(3002, process.env.COLLECTOR_BIND_HOST || '192.168.56.1', () => {
         console.log('PostgreSQL Collector API running');
         console.log('http://192.168.56.1:3002');
     });

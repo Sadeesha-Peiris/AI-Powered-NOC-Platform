@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const axios = require('axios');
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -22,15 +22,15 @@ timestamp: new Date().toISOString()
 });
 } catch (err) {
 res.json({
-source: 'demo-fallback',
+source: 'unavailable',
 project: 'AI-Powered NOC Platform - Metrics & Visualization',
 device_id: deviceId,
-cpu_percent: 18.4,
-note: 'Fallback telemetry while Prometheus is offline',
+cpu_percent: null,
+note: 'Live telemetry unavailable',
 timestamp: new Date().toISOString()
 });
 }
 });
 app.listen(PORT, () => {
-console.log(`Demo API listening on http://localhost:${PORT}/api/status`);
+console.log(`Metrics API listening on http://localhost:${PORT}/api/status`);
 });

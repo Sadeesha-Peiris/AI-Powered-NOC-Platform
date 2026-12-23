@@ -1,0 +1,2 @@
+- targets: ["node-exporter:9100"]
+  labels: { device: NOC-SERVER-01, site: "Development lab", kind: server, ip: 10.20.10.10 }

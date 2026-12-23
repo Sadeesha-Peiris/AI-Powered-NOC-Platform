@@ -90,7 +90,7 @@ app.use('/api/alerts', (req, res, next) => {
     next();
 }, createAlertRouter(pool));
 
-httpServer.listen(3003, '127.0.0.1', () => {
+httpServer.listen(3003, process.env.APP_BIND_HOST || '127.0.0.1', () => {
     console.log('PostgreSQL backend running');
     console.log('Device API: /api/devices');
     console.log('Alert API: /api/alerts/ingest');
