@@ -1,0 +1,4 @@
+services:
+  prometheus:
+    volumes:
+      - ./prometheus/live-targets:/etc/prometheus/targets:ro

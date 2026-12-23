@@ -16,7 +16,7 @@ export function connectMonitoringRealtime(
 
   onConnection("connecting");
 
-  const socket = io("http://127.0.0.1:3003", {
+  const socket = io(process.env.NEXT_PUBLIC_MONITORING_URL ?? "http://127.0.0.1:3003", {
     transports: ["websocket"],
     reconnection: true,
     reconnectionDelay: 1000,

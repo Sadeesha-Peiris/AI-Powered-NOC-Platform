@@ -1,0 +1,86 @@
+name: innovera-team
+
+include:
+  - path:
+      - ./monitoring/docker-compose.yml
+      - ./monitoring/compose.team.yaml
+
+x-database-env: &database-env
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: ${POSTGRES_DB:-noc_platform}
+  DB_USER: ${POSTGRES_USER:-noc_app}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+x-backend-build: &backend-build
+  context: .
+  dockerfile: backend/devices/Dockerfile
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-noc_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-noc_platform}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: *backend-build
+    restart: unless-stopped
+    environment:
+      <<: *database-env
+      APP_BIND_HOST: "0.0.0.0"
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-3003}:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        GRAFANA_INTERNAL_URL: http://grafana:3000
+        MONITORING_INTERNAL_URL: http://backend:3003
+        NEXT_PUBLIC_MONITORING_MODE: test
+        NEXT_PUBLIC_MONITORING_URL: http://127.0.0.1:${BACKEND_PORT:-3003}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+      - grafana
+
+  collector:
+    profiles: ["nagios"]
+    build: *backend-build
+    restart: unless-stopped
+    command: ["npm", "run", "start:collector"]
+    environment:
+      <<: *database-env
+      COLLECTOR_BIND_HOST: "0.0.0.0"
+    ports:
+      - "${COLLECTOR_HOST_IP:-127.0.0.1}:${COLLECTOR_PORT:-3002}:3002"
+    volumes:
+      - type: bind
+        source: ${COLLECTOR_KEY_FILE:-./backend/devices/data/collector.key}
+        target: /app/backend/devices/data/collector.key
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

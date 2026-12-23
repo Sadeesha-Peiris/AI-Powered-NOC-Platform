@@ -1,0 +1,35 @@
+services:
+  core-router-01:
+    image: innovera-team/snmp-simulator:local
+
+  dist-switch-01:
+    image: innovera-team/snmp-simulator:local
+
+  access-switch-02:
+    image: innovera-team/snmp-simulator:local
+
+  node-exporter:
+    network_mode: !reset null
+    pid: !reset null
+    volumes: !reset []
+    command: ["--web.listen-address=:9100"]
+
+  prometheus:
+    ports: !override
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus/targets/servers.team.yml:/etc/prometheus/targets/servers.yml:ro
+      - ${NETDATA_TARGET_FILE:-./prometheus/targets/netdata.team.yml}:/etc/prometheus/targets/netdata.yml:ro
+
+  grafana:
+    ports: !override
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    environment:
+      GF_SERVER_ROOT_URL: http://localhost:${FRONTEND_PORT:-3000}/grafana/
+      GF_SECURITY_CSRF_TRUSTED_ORIGINS: localhost:${FRONTEND_PORT:-3000} localhost:${GRAFANA_PORT:-3001}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+
+  grafana-users:
+    environment:
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      TEAM_PASSWORD: ${TEAM_PASSWORD:?Set TEAM_PASSWORD in .env}

@@ -41,7 +41,7 @@ const ping = 'probe_success{job="ping"}';
 export const dashboards: GrafanaDashboard[] = [
   {
     key: "network",
-    label: "Network",
+    label: "Overview",
     uid: "innovera-network",
     slug: "network-overview",
     deviceMode: "all",
@@ -63,7 +63,7 @@ export const dashboards: GrafanaDashboard[] = [
   },
   {
     key: "device",
-    label: "Device",
+    label: "Network Devices",
     uid: "innovera-device",
     slug: "device-overview",
     deviceMode: "single",
@@ -92,7 +92,7 @@ export const dashboards: GrafanaDashboard[] = [
     deviceSource: 'up{job="node"}',
     defaultDevice: "NOC-SERVER-01",
     defaultRange: "Last hour",
-    description: "CPU, memory, disk, and network of monitored servers",
+    description: "Performance and resource utilization of monitored servers",
     panels: [
       { id: 1, title: "CPU usage", height: 96, span: "tile" },
       { id: 2, title: "Memory usage", height: 96, span: "tile" },
@@ -127,7 +127,7 @@ export const dashboards: GrafanaDashboard[] = [
   },
   {
     key: "trends",
-    label: "Historical trends",
+    label: "Historical Trends",
     uid: "innovera-trends",
     slug: "historical-trends",
     deviceMode: "all",
@@ -150,22 +150,36 @@ export const dashboards: GrafanaDashboard[] = [
 
 export type View = {
   device: string;
+  devices?: string[];
   range: TimeRange;
   light: boolean;
 };
 
 function query(
   dashboard: GrafanaDashboard,
-  { device, range, light }: View
+  { device, devices, range, light }: View
 ) {
-  return new URLSearchParams({
+  const params = new URLSearchParams({
     orgId: "1",
     from: `now-${timeRanges[range]}`,
     to: "now",
     refresh: dashboard.key === "trends" ? "1m" : "10s",
     theme: light ? "light" : "dark",
-    "var-device": device === allDevices ? "$__all" : device,
-  }).toString();
+  });
+
+  const selected = device === allDevices
+    ? devices === undefined
+      ? ["$__all"]
+      : devices.length
+        ? devices
+        : ["__no_matching_device__"]
+    : [device];
+
+  for (const name of selected) {
+    params.append("var-device", name);
+  }
+
+  return params.toString();
 }
 
 export const panelUrl = (

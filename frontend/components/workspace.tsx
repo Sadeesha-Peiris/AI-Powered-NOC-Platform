@@ -29,7 +29,7 @@ type NavItem = { path: string; section: string; title: string; icon: LucideIcon;
 
 const nav: NavItem[] = [
   { path: "/dashboard", section: "Overview", title: "Dashboard", icon: LayoutDashboard, permission: "dashboard.view", description: "", render: () => <Dashboard /> },
-  { path: "/monitoring", section: "Overview", title: "Network monitoring", icon: Activity, permission: "monitoring.view", description: "Live reachability, traffic, and system metrics from Grafana", render: () => <Monitoring /> },
+  { path: "/monitoring", section: "Overview", title: "Network monitoring", icon: Activity, permission: "monitoring.view", description: "Network availability, traffic, and system performance", render: () => <Monitoring /> },
   {
   path: "/devices",
   section: "Overview",
