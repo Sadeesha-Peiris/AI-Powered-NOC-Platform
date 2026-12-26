@@ -7,24 +7,19 @@ import { Collectors } from "./pages/collectors";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Activity, BarChart3, Bell, Building2, ChevronRight, ClipboardList, FileText, LayoutDashboard, LogOut, Menu, Moon,
+  Activity, BarChart3, Bell, Building2, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, FileText, LayoutDashboard, LogOut, Menu, Moon,
   ShieldAlert, Siren, Sun, Users, type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { demoData, roles, type Account, type AdminData, type Role } from "../lib/demo";
 import { createDemoOps, opsVersion, type Incident, type OpsData } from "../lib/ops";
 import { can as roleCan, type Permission } from "../lib/permissions";
 import { demoMode, demoPassword, readSession, refreshOnce, sessionKey, signIn, signOut, writeSession, type Session } from "../lib/auth";
-import { connectRealtime, type ConnectionState } from "../lib/realtime";
 import { PortalContext, type IncidentChange, type NewIncident, type Portal } from "./portal";
 import { Button, Panel } from "./ui";
-import { Dashboard } from "./pages/dashboard";
+import { Dashboard } from "./pages/live-dashboard";
 import { Monitoring } from "./pages/monitoring";
-import { Alerts } from "./pages/alerts";
-import { Incidents } from "./pages/incidents";
-import { Sla } from "./pages/sla";
-import { Reports } from "./pages/reports";
-import { Accounts, NotificationLog, NotificationSettings, TenantSettings } from "./pages/admin";
+import { Accounts, TenantSettings } from "./pages/admin";
 
 type NavItem = { path: string; section: string; title: string; icon: LucideIcon; permission: Permission; description: string; render: () => ReactNode };
 
@@ -40,21 +35,21 @@ const nav: NavItem[] = [
   description: "Manage devices and monitor their availability",
   render: () => <Devices />
 },
-  { path: "/alerts", section: "Operations", title: "Alerts", icon: Siren, permission: "alerts.view", description: "Filter monitoring alerts and acknowledge the ones you are handling", render: () => <Alerts /> },
-  { path: "/incidents", section: "Operations", title: "Incidents", icon: ShieldAlert, permission: "incidents.view", description: "Track investigation and resolution of infrastructure problems", render: () => <Incidents /> },
-  { path: "/sla", section: "Reporting", title: "Uptime and SLA", icon: BarChart3, permission: "sla.view", description: "Availability of each device against its service-level target", render: () => <Sla /> },
-  { path: "/reports", section: "Reporting", title: "Reports", icon: FileText, permission: "reports.view", description: "Generate and download availability, incident, and alert reports", render: () => <Reports /> },
+  { path: "/alerts", section: "Operations", title: "Alerts", icon: Siren, permission: "alerts.view", description: "", render: () => <UnderDevelopment /> },
+  { path: "/incidents", section: "Operations", title: "Incidents", icon: ShieldAlert, permission: "incidents.view", description: "", render: () => <UnderDevelopment /> },
+  { path: "/sla", section: "Reporting", title: "Uptime and SLA", icon: BarChart3, permission: "sla.view", description: "", render: () => <UnderDevelopment /> },
+  { path: "/reports", section: "Reporting", title: "Reports", icon: FileText, permission: "reports.view", description: "", render: () => <UnderDevelopment /> },
   { path: "/users", section: "Administration", title: "Users and roles", icon: Users, permission: "users.manage", description: "Create accounts, assign roles, and manage access", render: () => <Accounts /> },
   { path: "/collectors", section: "Administration", title: "Collectors", icon: RadioTower, permission: "collectors.manage", description: "Register and manage monitoring collectors", render: () => <Collectors /> },
   { path: "/tenant-settings", section: "Administration", title: "Tenant settings", icon: Building2, permission: "tenant.manage", description: "Set the tenant name, admin contact, and time zone", render: () => <TenantSettings /> },
-  { path: "/notifications", section: "Administration", title: "Notification settings", icon: Bell, permission: "notifications.manage", description: "Set up email delivery for critical alerts", render: () => <NotificationSettings /> },
-  { path: "/notification-log", section: "Administration", title: "Notification log", icon: ClipboardList, permission: "notifications.manage", description: "See which alert emails were sent or failed", render: () => <NotificationLog /> },
+  { path: "/notifications", section: "Administration", title: "Notification settings", icon: Bell, permission: "notifications.manage", description: "", render: () => <UnderDevelopment /> },
+  { path: "/notification-log", section: "Administration", title: "Notification log", icon: ClipboardList, permission: "notifications.manage", description: "", render: () => <UnderDevelopment /> },
 ];
 
 const dashboardHeading: Record<Role, { title: string; description: string }> = {
-  admin: { title: "Operations overview", description: "Device health, active problems, and platform status" },
-  engineer: { title: "Engineer dashboard", description: "Alerts waiting for you, your incidents, and device status" },
-  viewer: { title: "Executive dashboard", description: "Overall infrastructure health, availability, and incident trends" },
+  admin: { title: "Operations overview", description: "Device availability, service checks, and collector health" },
+  engineer: { title: "Engineer dashboard", description: "Live device and service checks requiring attention" },
+  viewer: { title: "Executive dashboard", description: "Current infrastructure health and monitoring coverage" },
 };
 
 const dataKey = "innovera-admin-data";
@@ -77,7 +72,7 @@ function loadOps(): OpsData {
 }
 
 function Brand() {
-  return <div className="brand"><span className="brand-mark">IN</span><span>Innovera <b>NOC</b></span></div>;
+  return <div className="brand"><span>Innovera <b>NOC</b></span></div>;
 }
 
 export function Workspace() {
@@ -89,9 +84,9 @@ export function Workspace() {
   const [ready, setReady] = useState(false);
   const [light, setLight] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [notice, setNotice] = useState("");
   const [loginMessage, setLoginMessage] = useState("");
-  const [connection, setConnection] = useState<ConnectionState>("connecting");
   const page = nav.find((item) => item.path === path);
 
   // In demo mode the account record is the source of truth, so role changes and deactivation apply at once.
@@ -104,6 +99,7 @@ export function Workspace() {
     setOps(loadOps());
     setSession(readSession());
     setLight(document.documentElement.dataset.theme === "light");
+    try { setSidebarCollapsed(localStorage.getItem("innovera-sidebar-collapsed") === "true"); } catch {}
     setReady(true);
     function sync(event: StorageEvent) {
       if (event.key === dataKey) setData(loadData());
@@ -158,28 +154,7 @@ export function Workspace() {
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  const role = user?.role;
-  const canAlerts = roleCan(role, "alerts.view");
-
-  // Real-time feed: new alerts and device status changes arrive without a page refresh.
-  useEffect(() => {
-    if (!authenticated) return;
-    return connectRealtime(() => readSession()?.accessToken, {
-      onConnection: setConnection,
-      onAlert: (alert) => {
-        let added = false;
-        setOps((current) => {
-          if (!current || current.alerts.some((item) => item.id === alert.id)) return current;
-          added = true;
-          return { ...current, alerts: [alert, ...current.alerts] };
-        });
-        if (canAlerts) window.setTimeout(() => { if (added) setNotice(`New ${alert.severity.toLowerCase()} alert ${alert.id}: ${alert.message}`); });
-      },
-      onDeviceStatus: (event) => setOps((current) => current && {
-        ...current, devices: current.devices.map((device) => device.id === event.deviceId ? { ...device, status: event.status, lastCheckedAt: event.changedAt } : device),
-      }),
-    });
-  }, [authenticated, canAlerts]);
+  // The live dashboard uses the monitoring event feed directly.
 
   const userId = user?.id ?? "";
   const addUpdate = (incident: Incident, text: string, at: string) => ({ ...incident, updates: [...incident.updates, { at, by: userId, text }] });
@@ -260,6 +235,12 @@ export function Workspace() {
     setNotice(`Incident ${incidentId} updated.`);
   }
 
+  function toggleSidebar() {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    try { localStorage.setItem("innovera-sidebar-collapsed", String(next)); } catch {}
+  }
+
   async function logOut() {
     await signOut();
     setSession(null);
@@ -282,38 +263,49 @@ export function Workspace() {
   const sections = [...new Set(visible.map((item) => item.section))];
   const heading = page.path === "/dashboard" ? dashboardHeading[user.role] : page;
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  const feed = { live: "Live", demo: "Demo data", connecting: "Connecting", offline: "Offline" }[connection];
 
   return <PortalContext.Provider value={portal}>
-    <div className="workspace">
+    <div className={`workspace${sidebarCollapsed ? " noc-sidebar-collapsed" : ""}`}>
       {mobileOpen && <button className="sidebar-overlay" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-      <aside className={`sidebar ${mobileOpen ? "opened" : ""}`}>
-        <Link href="/dashboard" className="brand-link" onClick={() => setMobileOpen(false)}><Brand /></Link>
+      <aside id="noc-main-sidebar" className={`sidebar ${mobileOpen ? "opened" : ""}`}>
+        <div className="noc-tenant-header" title={"Tenant: " + data.tenant.name} aria-label={"Tenant: " + data.tenant.name}>
+          <Building2 size={19} strokeWidth={1.6} aria-hidden="true" />
+          <span className="noc-tenant-label">{data.tenant.name}</span>
+        </div>
         {sections.map((section) => <div className="nav-group" key={section}>
           <div className="nav-section">{section}</div>
           <nav aria-label={section}>{visible.filter((item) => item.section === section).map(({ path: href, title, icon: Icon }) =>
-            <Link key={href} href={href} className={path === href ? "nav-link active" : "nav-link"} aria-current={path === href ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+            <Link key={href} href={href} className={path === href ? "nav-link active" : "nav-link"} aria-current={path === href ? "page" : undefined} aria-label={title} title={sidebarCollapsed ? title : undefined} onClick={() => setMobileOpen(false)}>
               <Icon size={16} strokeWidth={1.5} /><span>{title}</span>
             </Link>
           )}</nav>
         </div>)}
-        <div className="sidebar-bottom">
-          <div className="tenant-name"><Building2 size={16} strokeWidth={1.5} />{data.tenant.name}</div>
-          <div className="sidebar-profile"><span className="avatar">{initials}</span><div><strong>{user.name}</strong><small>{roles[user.role]}</small></div></div>
-        </div>
       </aside>
       <div className="main-shell">
         <header className="topbar">
-          <div className="breadcrumb"><button className="icon-button mobile-toggle" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}><Menu size={16} strokeWidth={1.5} /></button><span>{page.section}</span><ChevronRight size={16} strokeWidth={1.5} /><strong>{page.title}</strong></div>
+          <div className="noc-topbar-start">
+            <button type="button" className="icon-button mobile-toggle"
+              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileOpen} aria-controls="noc-main-sidebar"
+              onClick={() => setMobileOpen(!mobileOpen)}><Menu size={17} strokeWidth={1.5} /></button>
+            <button type="button" className="icon-button noc-desktop-sidebar-toggle"
+              aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+              title={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+              aria-expanded={!sidebarCollapsed} aria-controls="noc-main-sidebar" onClick={toggleSidebar}>
+              {sidebarCollapsed ? <ChevronRight size={19} strokeWidth={1.6} /> : <ChevronLeft size={19} strokeWidth={1.6} />}
+            </button>
+            <Link href="/dashboard" className="noc-topbar-brand"><Brand /></Link>
+          </div>
           <div className="toolbar">
-            <span className={`connection ${connection}`} title={connection === "demo" ? "No backend connected. The portal shows demo data and a simulated live feed." : undefined}>{feed}</span>
-            <ThemeButton light={light} setLight={setLight} />
-            <button className="icon-button" aria-label="Sign out" title="Sign out" onClick={logOut}><LogOut size={16} strokeWidth={1.5} /></button>
+            <ProfileMenu name={user.name} role={user.role} initials={initials} light={light} setLight={setLight} onSignOut={logOut} />
           </div>
         </header>
         <main className="main-content">
+          <div className="breadcrumb noc-page-path" aria-label="Current page">
+            <span>{page.section}</span><ChevronRight size={13} strokeWidth={1.5} /><strong>{page.title}</strong>
+          </div>
           {allowed ? <>
-            <div className="page-heading"><div><h1>{heading.title}</h1><p>{heading.description}</p></div></div>
+            <div className="page-heading"><div><h1>{heading.title}</h1>{heading.description && <p>{heading.description}</p>}</div></div>
             {page.render()}
           </> : <NoAccess title={page.title} role={user.role} />}
         </main>
@@ -321,6 +313,63 @@ export function Workspace() {
       {notice && <div className="toast" role="status">{notice}</div>}
     </div>
   </PortalContext.Provider>;
+}
+
+function ProfileMenu({ name, role, initials, light, setLight, onSignOut }: {
+  name: string; role: Role; initials: string; light: boolean;
+  setLight: (light: boolean) => void; onSignOut: () => Promise<void>;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const open = hovered || pinned;
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) {
+        setHovered(false);
+        setPinned(false);
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setHovered(false);
+        setPinned(false);
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  return <div ref={container} className="noc-profile"
+    onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
+    onPointerLeave={() => setHovered(false)}>
+    <button ref={trigger} type="button" className="noc-profile-trigger" aria-label={"Account menu for " + name}
+      aria-expanded={open} aria-controls="noc-account-options"
+      onClick={() => { setPinned(!pinned); if (pinned) setHovered(false); }}>
+      <span className="avatar noc-profile-avatar">{initials}</span>
+      <span className="noc-profile-name"><strong>{name}</strong><small>{roles[role]}</small></span>
+      <ChevronDown size={15} strokeWidth={1.5} />
+    </button>
+    {open && <div className="noc-profile-popup" id="noc-account-options">
+      <div className="noc-profile-identity"><strong>{name}</strong><small>{roles[role]}</small></div>
+      <ThemeButton light={light} setLight={setLight} textLabel />
+      <button type="button" className="noc-profile-action noc-profile-signout" onClick={() => {
+        setPinned(false); setHovered(false); void onSignOut();
+      }}><LogOut size={16} strokeWidth={1.5} />Sign out</button>
+    </div>}
+  </div>;
+}
+
+function UnderDevelopment() {
+  return <div className="noc-under-development" role="status">Under development</div>;
 }
 
 function NoAccess({ title, role }: { title: string; role: Role }) {
@@ -332,14 +381,14 @@ function NoAccess({ title, role }: { title: string; role: Role }) {
   </div>;
 }
 
-function ThemeButton({ light, setLight }: { light: boolean; setLight: (light: boolean) => void }) {
+function ThemeButton({ light, setLight, textLabel = false }: { light: boolean; setLight: (light: boolean) => void; textLabel?: boolean }) {
   function toggle() {
     const theme = !light ? "light" : "dark";
     setLight(!light);
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("innovera-theme", theme); } catch {}
   }
-  return <button className="icon-button" aria-label={light ? "Switch to dark mode" : "Switch to light mode"} onClick={toggle}>{light ? <Moon size={16} strokeWidth={1.5} /> : <Sun size={16} strokeWidth={1.5} />}</button>;
+  return <button type="button" className={textLabel ? "noc-profile-action" : "icon-button"} aria-label={light ? "Switch to dark mode" : "Switch to light mode"} onClick={toggle}>{light ? <Moon size={16} strokeWidth={1.5} /> : <Sun size={16} strokeWidth={1.5} />}{textLabel && (light ? "Dark mode" : "Light mode")}</button>;
 }
 
 function Login({ light, setLight, enabled, message, accounts, onSignIn }: {
