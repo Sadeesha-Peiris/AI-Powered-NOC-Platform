@@ -14,7 +14,7 @@ A web-based AI-powered Network Operations Center platform for monitoring network
 | Persistent API sender and retry queue      | Not implemented yet                                |
 | Backend and central APIs                   | Teammate-owned; placeholder only                   |
 | NOC frontend                               | Teammate-owned; placeholder only                   |
-| AI incident analysis                       | Teammate-owned; placeholder only                   |
+| AI incident analysis                       | Monitoring Engine to be connected                  |
 | Prometheus / Grafana                       | Teammate-owned; placeholder only                   |
 | Team integration / hosting                 | Not completed                                      |
 
@@ -39,4 +39,3 @@ A web-based AI-powered Network Operations Center platform for monitoring network
 | Manula    | AI engine                                         | feature/ai         |
 | Supun     | Backend, security, Prometheus, Grafana and Docker | feature/backend    |
 | Kaveena   | Netdata, metrics and notifications                | feature/metrics    |
-
