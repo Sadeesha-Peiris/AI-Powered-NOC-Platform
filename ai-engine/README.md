@@ -2,7 +2,7 @@
 
 The AI engine of the AI-Powered NOC Platform. It analyses monitoring alerts with a **local** language model (Llama 3.1 8B through [Ollama](https://ollama.com)), so no cloud account or API key is needed and no monitoring data leaves the machine.
 
-**Current stage:** the Ollama client and prompt runner, the model definition (`Modelfile`), and the response validator with its test data. Later stages add the prompt builder, alert analyzer, forecasting, and an HTTP service for the web UI.
+**Current stage:** the Ollama client and prompt runner, the model definition (`Modelfile`), the response validator, and the prompt builder with its rule packs. Later stages add the alert analyzer, forecasting, and an HTTP service for the web UI.
 
 ## What is in this folder
 
@@ -13,24 +13,35 @@ ai-engine/
     AiMain.java
     ResponseValidator.java
     ValidatorTest.java
+    Alert.java
+    PromptBuilder.java
+    PromptBuilderTest.java
   testcases/
     prompt-interface.txt
     case-sparse.json
     prompt-sparse.txt
     case-disk-norules.json
     prompt-disk.txt
+    prompt-interface-built.txt
+    prompt-disk-built.txt
+    prompt-service-built.txt
 ```
 
-| File                             | Purpose                                                                                                                                                                                                                                |
-|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `src/OllamaClient.java`          | Talks to the local Ollama server. `checkHealth()` verifies it is reachable. `generate(prompt)` sends a prompt and returns the model's JSON answer. `generate(prompt, system)` also overrides the system prompt for a single request    |
-| `src/AiMain.java`                | Command-line runner: reads a prompt from a text file, checks the server, prints the model's answer and how long it took                                                                                                                |
-| `Modelfile`                      | Defines the `noc-analyst` model: the NOC-analyst system prompt, low temperature, 4096-token context                                                                                                                                    |
-| `get-libs.ps1`                   | Downloads the Jackson JSON libraries into `lib/`                                                                                                                                                                                       |
-| `testcases/prompt-interface.txt` | Sample prompt for an interface-error incident                                                                                                                                                                                          |
-| `src/ResponseValidator.java`     | Checks the model's JSON before it reaches users: structure, evidence traced back to the input data, suggested commands checked against the allowed list, and confidence computed from the amount of data instead of trusting the model |
-| `src/ValidatorTest.java`         | Runs the validator on saved model outputs and prints what it corrected                                                                                                                                                                 |
-| `testcases/case-*.json`<br/> `testcases/prompt-sparse.txt`<br/> `testcases/prompt-disk.txt`        | Real model outputs with known flaws (invented commands, overconfident rating, empty missing data), each paired with the prompt that produced it                                                                                        |
+| File                                                                                        | Purpose                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/OllamaClient.java`                                                                     | Talks to the local Ollama server. `checkHealth()` verifies it is reachable. `generate(prompt)` sends a prompt and returns the model's JSON answer. `generate(prompt, system)` also overrides the system prompt for a single request    |
+| `src/AiMain.java`                                                                           | Command-line runner: reads a prompt from a text file, checks the server, prints the model's answer and how long it took                                                                                                                |
+| `Modelfile`                                                                                 | Defines the `noc-analyst` model: the NOC-analyst system prompt, low temperature, 4096-token context                                                                                                                                    |
+| `get-libs.ps1`                                                                              | Downloads the Jackson JSON libraries into `lib/`                                                                                                                                                                                       |
+| `testcases/prompt-interface.txt`                                                            | Sample prompt for an interface-error incident                                                                                                                                                                                          |
+| `src/ResponseValidator.java`                                                                | Checks the model's JSON before it reaches users: structure, evidence traced back to the input data, suggested commands checked against the allowed list, and confidence computed from the amount of data instead of trusting the model |
+| `src/ValidatorTest.java`                                                                    | Runs the validator on saved model outputs and prints what it corrected                                                                                                                                                                 |
+| `src/Alert.java`                                                                            | Plain data class for one alert: id, device, type, target (interface, service or IP), original alert text, and extra facts                                                                                                              |
+| `src/RuleLibrary.java`                                                                      | Rule packs and allowed commands per alert type (`interface`, `disk`, `service`, `host`). Unknown types get no rules and no commands                                                                                                    |
+| `src/PromptBuilder.java`                                                                    | Assembles `DOMAIN RULES`, `ALLOWED COMMANDS` and `DATA` into the prompt sent to the model                                                                                                                                              |
+| `src/PromptBuilderTest.java`                                                                | Builds sample prompts for three incidents and writes them to `testcases/`                                                                                                                                                              |
+| `testcases/prompt-*-built.txt`                                                              | Generated sample prompts (interface errors, disk filling, service down). Feed any of them to `AiMain` to try the model                                                                                                                 |
+| `testcases/case-*.json`<br/> `testcases/prompt-sparse.txt`<br/> `testcases/prompt-disk.txt` | Real model outputs with known flaws (invented commands, overconfident rating, empty missing data), each paired with the prompt that produced it                                                                                        |
 
 ## Requirements
 
@@ -153,6 +164,26 @@ java -cp "out;lib/*" ValidatorTest testcases\case-sparse.json testcases\prompt-s
 
 Expected: the malformed input is rejected; `case-sparse` has confidence corrected from `high` to `low`; `case-disk-norules` has its three invented commands removed.
 
+### Rule packs and prompt building
+
+`PromptBuilder.buildRCAPrompt(alert, dataLines)` picks the rule pack and allowed commands for the alert's `type` from `RuleLibrary`, then appends the data lines. The generic behaviour is in the `Modelfile`; the alert-specific knowledge is here.
+
+| Type        | Target used in commands          | Covers                               |
+| ----------- | -------------------------------- | ------------------------------------ |
+| `interface` | interface name, e.g. `Gi0/1`     | errors, duplex mismatch, packet loss |
+| `disk`      | not used yet (paths are fixed)   | filling disks, log growth, rotation  |
+| `service`   | service name, e.g. `payment-api` | service down, out-of-memory kills    |
+| `host`      | IP address                       | host unreachable (ping/SNMP failing) |
+
+To support a new alert type, add its rules in `RuleLibrary.rules()` and its commands in `RuleLibrary.commands()`. Unknown types get no rules or commands, so the validator removes any command the model suggests.
+
+Generate and inspect the sample prompts (from this folder, after the build step):
+
+```powershell
+java -cp "out;lib/*" PromptBuilderTest
+java -cp "out;lib/*" AiMain testcases\prompt-service-built.txt
+```
+
 ## Configuration
 
 - `AiMain.java` sets the server URL (`http://localhost:11434`), the model name (`noc-analyst`) and the 120-second timeout.
@@ -178,6 +209,7 @@ Later stages move these settings into one place.
 
 - Output comes from an 8B model and can be wrong. The validator corrects what can be checked mechanically (structure, evidence, commands, confidence). It does not yet demote CPU/memory causes below more specific causes, catch an action whose wording contradicts its command, or flag invented baseline claims such as "vs normal".
 - Nothing here connects to Prometheus or PostgreSQL yet. Context will come from a mock data source first, then the real one.
+- Rule packs and commands are hardcoded in `RuleLibrary`. The disk pack uses fixed paths from the test incident, and commands cannot yet be run on a parent device (for example the uplink of an unreachable host), because that needs topology data from the platform.
 
 ## Licence
 
