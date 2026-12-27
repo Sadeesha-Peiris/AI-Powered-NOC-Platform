@@ -74,6 +74,97 @@ test.describe("login and role access (FR-01 to FR-04)", () => {
 });
 
 test.describe("alerts and incidents (FR-16 to FR-18)", () => {
+  test("mock dashboard alert opens AI analysis for that alert", async ({ page }) => {
+    await signIn(page, "perera@innovera.online");
+    await page.evaluate(() => {
+      const key = "innovera-ops-data";
+      const ops = JSON.parse(localStorage.getItem(key)!);
+      const alert = {
+        id: "ALT-MOCK-001",
+        deviceId: "dev-edge-switch-03",
+        service: "Ping",
+        severity: "Critical",
+        status: "Open",
+        source: "Nagios",
+        message: "Mock alert: EDGE-SWITCH-03 is unreachable",
+        observed: "100% packet loss",
+        threshold: "> 50% loss for 2 min",
+        triggeredAt: new Date().toISOString(),
+      };
+      ops.alerts = [alert, ...ops.alerts.filter((item: { id: string }) => item.id !== alert.id)];
+      localStorage.setItem(key, JSON.stringify(ops));
+    });
+    await page.reload();
+
+    await page.getByRole("link", { name: "Analyze ALT-MOCK-001" }).click();
+    await expect(page).toHaveURL(/\/alert-analysis\?alertId=ALT-MOCK-001$/);
+    await expect(page.getByRole("heading", { name: "Investigate this alert" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Context for alert ALT-MOCK-001" }))
+      .toContainText("EDGE-SWITCH-03");
+  });
+
+  test("chat input grows up to four lines", async ({ page }) => {
+    await signIn(page, "perera@innovera.online");
+    await page.goto("/alert-analysis?alertId=ALT-0042");
+
+    const input = page.getByLabel("Message about this alert");
+    const oneLineHeight = await input.evaluate((element) => element.getBoundingClientRect().height);
+    await input.fill("Line 1\nLine 2\nLine 3\nLine 4");
+    await expect.poll(() => input.evaluate((element) => element.getBoundingClientRect().height))
+      .toBeGreaterThan(oneLineHeight);
+    const fourLineHeight = await input.evaluate((element) => element.getBoundingClientRect().height);
+
+    await input.fill("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
+    await expect.poll(() => input.evaluate((element) => element.getBoundingClientRect().height))
+      .toBe(fourLineHeight);
+  });
+
+  test("long AI replies scroll inside the chat and keep the composer visible", async ({ page }) => {
+    await signIn(page, "perera@innovera.online");
+    await page.goto("/alert-analysis?alertId=ALT-0042");
+
+    const answer = Array.from({ length: 80 }, (_, index) => `Long answer line ${index + 1}`).join("\n");
+    await page.route("http://127.0.0.1:8081/api/ai/chat", async (route) => {
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({
+          status: 204,
+          headers: {
+            "access-control-allow-origin": "*",
+            "access-control-allow-methods": "POST, OPTIONS",
+            "access-control-allow-headers": "content-type",
+          },
+        });
+        return;
+      }
+      await route.fulfill({
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify({ aiAvailable: true, answer, seconds: 0.1 }),
+      });
+    });
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const pageScrollBefore = await page.evaluate(() => window.scrollY);
+    await page.getByLabel("Message about this alert").fill("What should I check?");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.locator('[class*="assistantMessage"] p')).toContainText("Long answer line 80");
+
+    const layout = await page.evaluate(() => {
+      const conversation = document.querySelector('[class*="conversation"]')!;
+      const composer = document.querySelector('[class*="composerArea"]')!;
+      return {
+        conversationCanScroll: conversation.scrollHeight > conversation.clientHeight,
+        composerBottom: composer.getBoundingClientRect().bottom,
+        viewportHeight: window.innerHeight,
+        pageScroll: window.scrollY,
+      };
+    });
+    expect(layout.conversationCanScroll).toBe(true);
+    expect(layout.composerBottom).toBeLessThanOrEqual(layout.viewportHeight + 1);
+    expect(layout.pageScroll).toBe(pageScrollBefore);
+    await expect(page.getByLabel("Message about this alert")).toBeInViewport();
+  });
+
   test("engineer filters alerts and acknowledges one", async ({ page }) => {
     await signIn(page, "perera@innovera.online");
     await nav(page).getByRole("link", { name: "Alerts" }).click();

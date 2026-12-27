@@ -8,9 +8,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity, BarChart3, Bell, Building2, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, FileText, LayoutDashboard, LogOut, Menu, Moon,
-  ShieldAlert, Siren, Sun, Users, type LucideIcon,
+  ShieldAlert, Siren, Sparkles, Sun, Users, type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { demoData, roles, type Account, type AdminData, type Role } from "../lib/demo";
 import { createDemoOps, opsVersion, type Incident, type OpsData } from "../lib/ops";
 import { can as roleCan, type Permission } from "../lib/permissions";
@@ -19,6 +19,7 @@ import { PortalContext, type IncidentChange, type NewIncident, type Portal } fro
 import { Button, Panel } from "./ui";
 import { Dashboard } from "./pages/live-dashboard";
 import { Monitoring } from "./pages/monitoring";
+import { AlertAnalysis } from "./pages/alert-analysis";
 import { Accounts, TenantSettings } from "./pages/admin";
 
 type NavItem = { path: string; section: string; title: string; icon: LucideIcon; permission: Permission; description: string; render: () => ReactNode };
@@ -36,6 +37,11 @@ const nav: NavItem[] = [
   render: () => <Devices />
 },
   { path: "/alerts", section: "Operations", title: "Alerts", icon: Siren, permission: "alerts.view", description: "", render: () => <UnderDevelopment /> },
+  {
+    path: "/alert-analysis", section: "Operations", title: "AI alert analysis", icon: Sparkles, permission: "alerts.view",
+    description: "Investigate alerts with the AI assistant",
+    render: () => <Suspense fallback={<div className="noc-under-development">Loading alert analysis...</div>}><AlertAnalysis /></Suspense>,
+  },
   { path: "/incidents", section: "Operations", title: "Incidents", icon: ShieldAlert, permission: "incidents.view", description: "", render: () => <UnderDevelopment /> },
   { path: "/sla", section: "Reporting", title: "Uptime and SLA", icon: BarChart3, permission: "sla.view", description: "", render: () => <UnderDevelopment /> },
   { path: "/reports", section: "Reporting", title: "Reports", icon: FileText, permission: "reports.view", description: "", render: () => <UnderDevelopment /> },
@@ -281,7 +287,7 @@ export function Workspace() {
           )}</nav>
         </div>)}
       </aside>
-      <div className="main-shell">
+      <div className={`main-shell${page.path === "/alert-analysis" ? " alert-analysis-shell" : ""}`}>
         <header className="topbar">
           <div className="noc-topbar-start">
             <button type="button" className="icon-button mobile-toggle"

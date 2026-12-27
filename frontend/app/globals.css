@@ -479,6 +479,16 @@ td .status + small { display: block; }
 .noc-topbar-brand .brand b { color: var(--text); font-weight: 700; }
 .noc-page-path { font-size: 12px; line-height: 18px; gap: 6px; margin-bottom: 16px; }
 .noc-page-path strong { font-weight: 600; }
+.alert-analysis-shell .page-heading { display: none; }
+.alert-analysis-shell {
+  min-width: 0;
+}
+.alert-analysis-shell .main-content {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding-bottom: 0;
+}
 .noc-desktop-sidebar-toggle { display: none; }
 @media (min-width: 940.01px) {
   .noc-desktop-sidebar-toggle { display: grid; flex: none; }

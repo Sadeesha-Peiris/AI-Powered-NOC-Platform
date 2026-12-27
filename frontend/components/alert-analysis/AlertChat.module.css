@@ -1,0 +1,140 @@
+.chat {
+  display: flex;
+  width: min(100%, 1400px);
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-self: center;
+  padding: 22px 40px 12px;
+}
+
+.chatHeader { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.eyebrow { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .09em; }
+.chatHeader h1 { font-size: clamp(22px, 2vw, 28px); line-height: 1.2; }
+.chatHeader p { margin-top: 6px; color: var(--muted); }
+.chatControls { display: flex; align-items: center; gap: 8px; }
+.alertPicker { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 11px; }
+.alertPicker select { width: min(250px, 24vw); min-height: 36px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+.newChat, .copyButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); white-space: nowrap; }
+.newChat { min-height: 36px; padding: 0 11px; }
+.newChat:hover, .copyButton:hover { background: var(--surface); color: var(--text); }
+
+.alertCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+  gap: 12px 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  flex: none;
+}
+
+.alertMain { min-width: 0; }
+.alertTitleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 9px; }
+.severity { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; }
+.critical { color: var(--negative); }
+.major { color: var(--paused); }
+.minor { color: var(--muted); }
+.alertId, .status { color: var(--dim); font-family: var(--mono); font-size: 11px; }
+.status { padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; font-family: inherit; }
+.alertMain h2 { overflow-wrap: anywhere; font-size: 15px; line-height: 21px; font-weight: 500; }
+.alertMain p { margin-top: 5px; color: var(--muted); font-size: 12px; }
+
+.alertFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px 12px; margin: 22px 0 0; }
+.alertFacts div { display: grid; gap: 2px; min-width: 90px; }
+.alertFacts dt { color: var(--dim); font-size: 10px; }
+.alertFacts dd { margin: 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.copyButton { min-height: 32px; padding: 5px 9px; font-size: 11px; }
+.copyButton > span:first-child:not(:last-child) { font-family: sans-serif; font-size: 16px; }
+.notice { color: var(--paused); font-size: 12px; }
+.analysisActions { display: flex; flex-wrap: wrap; gap: 7px; grid-column: 1 / -1; }
+.analysisActions button, .analysisError button { min-height: 32px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; }
+.analysisActions button:hover:not(:disabled), .analysisActions .selectedAnalysis { border-color: var(--accent); background: var(--surface); color: var(--text); }
+.analysisActions button:disabled { opacity: .6; cursor: wait; }
+
+.conversation {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: auto;
+  gap: 14px;
+  padding: 20px 4px 12px;
+}
+
+.messageIcon { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--accent); }
+
+.analysisStatus, .fallback, .analysisError, .analysisResult {
+  width: min(100%, 820px);
+  align-self: center;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.analysisStatus { color: var(--muted); }
+.analysisError { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--negative); }
+.analysisError button { flex: none; color: var(--text); }
+.fallback p { white-space: pre-wrap; }
+.fallback small { display: block; margin-top: 8px; color: var(--dim); }
+.analysisResult { display: grid; gap: 14px; }
+.summary { color: var(--text); white-space: pre-wrap; }
+.analysisList { display: grid; gap: 12px; margin: 0; padding-left: 22px; }
+.analysisList li { padding-left: 4px; color: var(--muted); }
+.analysisList li::marker { color: var(--accent); font-weight: 600; }
+.analysisList li > strong { color: var(--text); }
+.analysisList li > p { margin-top: 4px; color: var(--muted); }
+.analysisList code { display: block; margin-top: 7px; padding: 9px 11px; overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--background); color: var(--text); font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
+.hypothesis, .confidence { display: inline-flex; align-items: center; width: fit-content; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; }
+.hypothesis { margin-left: 8px; color: var(--paused); }
+.confidence { color: var(--accent); }
+.missingData { color: var(--muted); font-size: 12px; }
+.missingData ul { display: grid; gap: 3px; margin: 5px 0 0; padding-left: 20px; }
+
+.messages { display: grid; align-content: start; gap: 20px; width: min(100%, 820px); margin: 0 auto; padding: 8px 0 20px; list-style: none; }
+.userMessage, .assistantMessage { display: flex; align-items: flex-start; gap: 10px; }
+.userMessage { justify-content: flex-end; }
+.userMessage > div, .assistantMessage > div { max-width: min(84%, 680px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.userMessage > div { background: var(--surface); }
+.assistantMessage > div { background: var(--panel); }
+.assistantMessage small { display: block; margin-bottom: 5px; color: var(--accent); font-size: 11px; }
+.userMessage p, .assistantMessage p { white-space: pre-wrap; line-height: 1.6; }
+.composerArea { width: min(100%, 1200px); flex: none; align-self: center; padding-top: 8px; }
+.composer { padding: 12px 14px 9px; border: 1px solid var(--control-line); border-radius: 18px; background: var(--panel); box-shadow: 0 8px 28px #0002; }
+.composer:focus-within { border-color: var(--accent); }
+.composer textarea { display: block; width: 100%; min-height: 32px; max-height: 100px; resize: none; overflow-y: hidden; padding: 4px 2px 8px; border: 0; outline: 0; background: transparent; color: var(--text); line-height: 22px; }
+.composer textarea::placeholder { color: var(--dim); }
+.composer textarea:focus-visible { outline: none; }
+.composerFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--dim); font-size: 11px; }
+.composerFooter button { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: 10px; background: var(--primary); color: var(--primary-text); }
+.composerFooter button:disabled { opacity: .4; cursor: default; }
+.disclaimer { margin-top: 7px; color: var(--dim); font-size: 10px; text-align: center; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+@media (max-width: 1050px) {
+  .chatHeader { flex-direction: column; }
+  .chatControls { width: 100%; justify-content: space-between; }
+  .alertPicker { flex: 1; min-width: 0; }
+  .alertPicker select { width: min(100%, 380px); }
+  .conversation { padding-inline: 0; }
+}
+
+@media (max-width: 760px) {
+  .chat { padding: 22px 18px 14px; }
+  .alertPicker select { width: 100%; max-width: none; }
+  .alertCard { grid-template-columns: minmax(0, 1fr); }
+  .alertFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding-right: 100px; }
+}
+
+@media (max-width: 520px) {
+  .chat { padding: 18px 12px 12px; }
+  .chatHeader { align-items: flex-start; }
+  .chatHeader p { max-width: 250px; font-size: 12px; }
+  .newChat { width: 36px; padding: 0; }
+  .newChat span { display: none; }
+  .alertCard { padding: 13px; }
+  .alertFacts { gap: 9px 12px; padding-right: 0; }
+  .userMessage > div, .assistantMessage > div { max-width: 90%; }
+}
