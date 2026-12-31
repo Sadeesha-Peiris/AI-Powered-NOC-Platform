@@ -4,6 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const { hashKey } = require('./collector-registry');
+const {
+    jwtSecret,
+    newTokenId,
+    signAccessToken,
+    verifyAccessToken
+} = require('./portal-jwt');
 
 const scrypt = promisify(crypto.scrypt);
 const token = () => crypto.randomBytes(32).toString('hex');
@@ -118,9 +124,10 @@ function createPortalAuthRouter(pool) {
             });
         }
 
-        const access = token();
+        const access = signAccessToken(user);
         const refresh = token();
 
+        // access_hash stores the hash of the JWT's id (jti), not the token.
         await pool.query(`
             INSERT INTO portal_sessions
             VALUES (
@@ -128,7 +135,7 @@ function createPortalAuthRouter(pool) {
                 NOW() + INTERVAL '5 minutes',
                 NOW() + INTERVAL '24 hours'
             )
-        `, [hashKey(access), hashKey(refresh), user.id]);
+        `, [hashKey(access.jti), hashKey(refresh), user.id]);
 
         res.cookie(cookieName, refresh, {
             ...cookieOptions,
@@ -136,8 +143,8 @@ function createPortalAuthRouter(pool) {
         });
 
         res.json({
-            accessToken: access,
-            expiresIn: 300,
+            accessToken: access.token,
+            expiresIn: access.expiresIn,
             user: publicUser(user)
         });
     });
@@ -147,7 +154,7 @@ function createPortalAuthRouter(pool) {
 
         if (!previous) return res.sendStatus(401);
 
-        const access = token();
+        const jti = newTokenId();
         const refresh = token();
 
         const result = await pool.query(`
@@ -164,7 +171,7 @@ function createPortalAuthRouter(pool) {
                 AND s.refresh_expires_at > NOW()
                 AND a.active = TRUE
             RETURNING a.*, s.refresh_expires_at
-        `, [hashKey(previous), hashKey(access), hashKey(refresh)]);
+        `, [hashKey(previous), hashKey(jti), hashKey(refresh)]);
 
         if (!result.rowCount) return res.sendStatus(401);
 
@@ -174,14 +181,16 @@ function createPortalAuthRouter(pool) {
             Date.parse(user.refresh_expires_at) - Date.now()
         );
 
+        const access = signAccessToken(user, remaining / 1000, jti);
+
         res.cookie(cookieName, refresh, {
             ...cookieOptions,
             maxAge: remaining
         });
 
         res.json({
-            accessToken: access,
-            expiresIn: Math.min(300, Math.floor(remaining / 1000)),
+            accessToken: access.token,
+            expiresIn: access.expiresIn,
             user: publicUser(user)
         });
     });
@@ -210,23 +219,31 @@ function createPortalAuthRouter(pool) {
     return router;
 }
 
+// Accepts a portal JWT in "Authorization: Bearer <token>". The signature,
+// issuer, audience and expiry are checked first; then the session must still
+// exist, so sign-out and disabled accounts take effect immediately.
 function authenticatePortalManager(pool) {
     return async (req, res, next) => {
         const match = (req.get('Authorization') || '')
-            .match(/^Bearer ([a-f0-9]{64})$/);
+            .match(/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/);
 
         if (!match) return res.sendStatus(401);
 
         try {
+            const claims = verifyAccessToken(match[1]);
+
+            if (!claims) return res.sendStatus(401);
+
             const result = await pool.query(`
                 SELECT a.*
                 FROM portal_sessions s
                 JOIN portal_accounts a ON a.id = s.account_id
                 WHERE s.access_hash = $1
+                    AND s.account_id = $2
                     AND s.access_expires_at > NOW()
                     AND s.refresh_expires_at > NOW()
                     AND a.active = TRUE
-            `, [hashKey(match[1])]);
+            `, [hashKey(claims.jti), claims.sub]);
 
             if (!result.rowCount) return res.sendStatus(401);
 
@@ -239,6 +256,7 @@ function authenticatePortalManager(pool) {
 }
 
 module.exports = {
+    jwtSecret,
     hashPassword,
     ensurePortalAuthSchema,
     createPortalAuthRouter,

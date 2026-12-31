@@ -40,6 +40,7 @@ services:
     environment:
       <<: *database-env
       APP_BIND_HOST: "0.0.0.0"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3003}:3003"
     depends_on:

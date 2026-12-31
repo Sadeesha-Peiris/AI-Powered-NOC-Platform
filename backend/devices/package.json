@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test --test-concurrency=1 postgres.test.js settings.test.js live-status.test.js realtime.test.js auto-onboarding.test.js provisioning.test.js metrics.test.js",
+    "test": "node --test --test-concurrency=1 portal-auth.test.js postgres.test.js settings.test.js live-status.test.js realtime.test.js auto-onboarding.test.js provisioning.test.js metrics.test.js",
+    "test:auth": "node --test portal-auth.test.js",
     "start": "node app.postgres.js",
     "start:collector": "node collector-app.postgres.js",
     "test:sqlite": "node --test routes.test.js ingest.test.js"
@@ -16,6 +17,7 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
     "socket.io": "^4.8.4"
   },
