@@ -37,6 +37,7 @@ const {
 } = require('./settings-routes');
 
 const {
+    jwtSecret,
     ensurePortalAuthSchema,
     createPortalAuthRouter,
     authenticatePortalManager
@@ -141,6 +142,7 @@ app.use('/api/alerts', (req, res, next) => {
 }, createAlertRouter(pool));
 
 async function start() {
+    jwtSecret();
     await ensurePortalAuthSchema(pool);
     await ensureCollectorRegistry(pool);
     await ensurePerformanceSchema(pool);

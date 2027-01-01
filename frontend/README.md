@@ -59,6 +59,8 @@ The auth API the client expects ([lib/auth.ts](lib/auth.ts)):
 
 `user` is `{ id, name, email, role, tenantId }`, where `role` is `admin`, `engineer` or `viewer`.
 
+The backend ([backend/devices/portal-auth.js](../backend/devices/portal-auth.js)) issues `accessToken` as a JWT signed with HS256, valid for 5 minutes. Its claims are `sub` (user id), `tid` (tenant), `role`, `name`, `email` and `jti`, with issuer `innovera-noc` and audience `innovera-portal`. The refresh token stays a random value in the httpOnly cookie and changes on every refresh. The signing key is the backend's `JWT_SECRET` environment variable, at least 32 characters, and the backend does not start without it. The portal treats the token as an opaque string.
+
 How the client handles tokens:
 - It renews the access token 30 seconds before it expires, and when the tab regains focus.
 - `authFetch()` adds the bearer token to every API call and retries once after a 401.
