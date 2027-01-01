@@ -6,18 +6,6 @@ Team Innovera | University of Moratuwa
 
 A web-based AI-powered Network Operations Center platform for monitoring network devices, managing alerts and incidents, analyzing performance and providing AI-assisted root-cause analysis.
 
-| Area                                       | Current status                                     |
-| ------------------------------------------ | -------------------------------------------------- |
-| Network monitoring on Ubuntu / Nagios Core | Implemented and lab-tested outside this repository |
-| NagiosEventHandler + SQLite event storage  | Implemented and tested; source included            |
-| AlertNormalizer                            | Implemented and tested; source included            |
-| Persistent API sender and retry queue      | Not implemented yet                                |
-| Backend and central APIs                   | Teammate-owned; placeholder only                   |
-| NOC frontend                               | Teammate-owned; placeholder only                   |
-| AI incident analysis                       | Monitoring Engine to be connected                  |
-| Prometheus / Grafana                       | Teammate-owned; placeholder only                   |
-| Team integration / hosting                 | Not completed                                      |
-
 ## Technologies
 
 - Frontend: React
@@ -32,10 +20,10 @@ A web-based AI-powered Network Operations Center platform for monitoring network
 
 ## Team Responsibilities
 
-| Member    | Module                                            | Branch             |
-| --------- | ------------------------------------------------- | ------------------ |
-| Sadeesha  | Nagios and device management                      | feature/monitoring |
-| Chathushi | Portal, alerts and reporting                      | feature/portal     |
-| Manula    | AI engine                                         | feature/ai         |
-| Supun     | Backend, security, Prometheus, Grafana and Docker | feature/backend    |
-| Kaveena   | Netdata, metrics and notifications                | feature/metrics    |
+| Member    | Module                                                                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------|
+| Sadeesha  | Dashboard development, Nagios integration, device and service monitoring, Docker integration, dashboard data integration and testing         |
+| Chathushi | Device inventory, device management, tenant settings, tenant configuration, device CRUD operations and related frontend/backend integration  |
+| Manula    | AI engine integration, AI-powered alert analysis, root cause analysis (RCA), alert explanations, recommendations and predictive analysis     |
+| Supun     | Backend development, API integration, authentication, authorization, user roles, security, collectors, Prometheus and Grafana integration    |
+| Kaveena   | Netdata integration, network and system performance monitoring, metrics collection, performance visualizations and notification integration  |
