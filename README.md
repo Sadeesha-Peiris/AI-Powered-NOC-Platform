@@ -8,14 +8,14 @@ The platform integrates traditional network monitoring with AI-based analysis to
 
 ## Key Features
 
-- **Centralized Dashboard** – Overview of network health, devices, alerts, and incidents.
-- **Network Monitoring** – Nagios-based host and service availability monitoring.
-- **Performance Monitoring** – Netdata, Prometheus, and Grafana integration.
-- **Device Management** – Manage network devices and monitored services.
-- **Alert Management** – Centralized alert and incident handling.
-- **AI Analysis** – AI-powered alert explanations, root cause analysis, and recommendations.
-- **Notifications** – Planned notification integration for important alerts and incidents.
-- **Docker Deployment** – Containerized deployment for easier setup and integration.
+- **Centralized Dashboard** - Overview of network health, devices, alerts, and incidents.
+- **Network Monitoring** - Nagios-based host and service availability monitoring.
+- **Performance Monitoring** - Netdata, Prometheus, and Grafana integration.
+- **Device Management** - Manage network devices and monitored services.
+- **Alert Management** - Centralized alert and incident handling.
+- **AI Analysis** - AI-powered alert explanations, root cause analysis, and recommendations.
+- **Notifications** - Planned notification integration for important alerts and incidents.
+- **Docker Deployment** - Containerized deployment for easier setup and integration.
 
 ## Technology Stack
 
@@ -49,13 +49,13 @@ flowchart TD
 
 ## Team Responsibilities
 
-| Member | Responsibilities | Branch |
-|---|---|---|
-| Sadeesha | Dashboard, Nagios, device/service monitoring and application Docker integration | `feature/monitoring` |
-| Chathushi | Portal, device inventory, tenant settings, alerts and reporting | `feature/portal` |
-| Manula | AI engine, alert analysis and recommendations | `feature/ai` |
-| Supun | Backend, APIs, security, collectors, Prometheus and Grafana infrastructure | `feature/backend` |
-| Kaveena | Netdata, performance metrics and notification integration | `feature/metrics` |
+| Member | Responsibilities |
+|---|---|
+| Sadeesha | Dashboard, Nagios, device/service monitoring and application Docker integration |
+| Chathushi | Portal, device inventory, tenant settings, alerts and reporting |
+| Manula | AI engine, alert analysis and recommendations |
+| Supun | Backend, APIs, security, collectors, Prometheus and Grafana infrastructure |
+| Kaveena | Netdata, performance metrics and notification integration |
 
 ---
 **Team Innovera**  
