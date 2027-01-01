@@ -26,4 +26,4 @@ A web-based AI-powered Network Operations Center platform for monitoring network
 | Chathushi | Device inventory, device management, tenant settings, tenant configuration, device CRUD operations and related frontend/backend integration  |
 | Manula    | AI engine integration, AI-powered alert analysis, root cause analysis (RCA), alert explanations, recommendations and predictive analysis     |
 | Supun     | Backend development, API integration, authentication, authorization, user roles, security, collectors, Prometheus and Grafana integration    |
-| Kaveena   | Netdata integration, network and system performance monitoring, metrics collection, performance visualizations and notification integration  |
+| Kaveena   | Netdata integration, network and system performance monitoring, metrics collection, performance visualizations and notification/alert integration  |
